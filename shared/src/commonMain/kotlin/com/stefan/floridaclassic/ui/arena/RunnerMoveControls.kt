@@ -52,8 +52,8 @@ import com.stefan.floridaclassic.resources.spin
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * Keeps the centered move actions below the field. The shared engine decides
- * when an action is available, so buttons and keyboard input follow the same rules.
+ * Shows the move buttons beside the steering bubble or below the field.
+ * The shared engine decides when each move is available.
  *
  * @author Stefan Bayne
  * @since 2026-12-05
@@ -65,8 +65,18 @@ internal fun RunnerMoveControls(
     enabled: Boolean,
     onMove: (RunnerMoveUi) -> Unit,
     modifier: Modifier = Modifier,
+    stacked: Boolean = false,
+    alignEnd: Boolean = false,
 ) {
-    Box(modifier, contentAlignment = Alignment.Center) {
+    if (stacked) {
+        Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            for (move in RunnerMoveUi.entries) {
+                MoveButton(move, activeMove, lastUsedMove, enabled, onMove, Modifier.fillMaxWidth())
+            }
+        }
+        return
+    }
+    Box(modifier, contentAlignment = if (alignEnd) Alignment.CenterEnd else Alignment.Center) {
         Row(
             Modifier.widthIn(max = 360.dp).fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -107,8 +117,8 @@ private fun MoveButton(
     val interactions = remember { MutableInteractionSource() }
     val pressed by interactions.collectIsPressedAsState()
     val surface = when {
-        pressed && highlighted -> GameColors.famuOrange.copy(alpha = 0.78f)
-        highlighted -> GameColors.famuOrange
+        pressed && highlighted -> GameColors.miamiOrange.copy(alpha = 0.78f)
+        highlighted -> GameColors.miamiOrange
         pressed -> GameColors.cream.copy(alpha = 0.22f)
         ready -> GameColors.cream.copy(alpha = 0.11f)
         else -> GameColors.cream.copy(alpha = 0.05f)

@@ -21,7 +21,13 @@ import androidx.compose.ui.platform.LocalWindowInfo
  * @since 2026-11-27
  */
 @Composable
-fun Modifier.touchControls(state: TouchState): Modifier {
+fun Modifier.touchControls(state: TouchState): Modifier = touchControls(state, fixedCenter = false)
+
+@Composable
+internal fun Modifier.steeringBubbleControls(state: TouchState): Modifier = touchControls(state, fixedCenter = true)
+
+@Composable
+private fun Modifier.touchControls(state: TouchState, fixedCenter: Boolean): Modifier {
     val windowFocused = LocalWindowInfo.current.isWindowFocused
     LaunchedEffect(windowFocused, state) {
         if (!windowFocused) state.clear()
@@ -30,28 +36,34 @@ fun Modifier.touchControls(state: TouchState): Modifier {
         onDispose { state.clear() }
     }
 
-    return pointerInput(state) {
+    return pointerInput(state, fixedCenter) {
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false)
             state.stopMotion()
-            val tracker = FlingVelocityTracker()
-            tracker.addSample(down.uptimeMillis, down.position)
-            var dragging = false
+            val tracker = if (fixedCenter) null else FlingVelocityTracker()
+            tracker?.addSample(down.uptimeMillis, down.position)
+            var dragging = fixedCenter
+            if (fixedCenter) {
+                state.start(down.position)
+                down.consume()
+            }
             while (true) {
                 val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id }
                 if (change == null || change.isConsumed) {
                     if (dragging) state.clear()
                     break
                 }
-                for (sample in change.historical) tracker.addSample(sample.uptimeMillis, sample.position)
-                if (change.pressed || change.position != change.previousPosition) {
-                    tracker.addSample(change.uptimeMillis, change.position)
+                if (tracker != null) {
+                    for (sample in change.historical) tracker.addSample(sample.uptimeMillis, sample.position)
+                    if (change.pressed || change.position != change.previousPosition) {
+                        tracker.addSample(change.uptimeMillis, change.position)
+                    }
                 }
                 if (!change.pressed) {
                     if (dragging) {
                         state.dragTo(change.position)
                         val velocity = if (down.type == PointerType.Touch) {
-                            tracker.velocityAtRelease(change.uptimeMillis)
+                            tracker?.velocityAtRelease(change.uptimeMillis) ?: Offset.Zero
                         } else {
                             Offset.Zero
                         }

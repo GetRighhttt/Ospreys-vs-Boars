@@ -12,7 +12,7 @@ import com.stefan.floridaclassic.ui.arena.RunnerMoveUi
 import com.stefan.floridaclassic.ui.theme.GameColors
 
 /**
- * Draws the FAMU ball carrier at the position supplied by the arena.
+ * Draws the Miami ball carrier at the position supplied by the arena.
  * Move and tackle progress pose the uniform around that position without moving
  * the collision center. Both uniforms use an 18-unit drawing radius.
  *
@@ -21,7 +21,7 @@ import com.stefan.floridaclassic.ui.theme.GameColors
  */
 fun DrawScope.drawPlayer(
     player: PlayerUi,
-    color: Color = GameColors.famuOrange,
+    color: Color = GameColors.miamiJersey,
     move: RunnerMoveUi? = null,
     moveProgress: Float = 0f,
     tackleProgress: Float? = null,
@@ -33,7 +33,7 @@ fun DrawScope.drawPlayer(
     val pose = runnerPose(move, progress, tackle)
     drawRunnerMotion(player, move, progress, tackle)
     drawFootballPlayer(
-        player, jersey = color, helmet = GameColors.famuGreen, heading = facingDegrees + pose.heading,
+        player, jersey = color, helmet = GameColors.miamiHelmet, heading = facingDegrees + pose.heading,
         carriesBall = true, widthScale = pose.widthScale, lengthScale = pose.lengthScale, stride = stride,
     )
 }

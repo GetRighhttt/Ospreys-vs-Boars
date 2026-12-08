@@ -1,5 +1,8 @@
 package com.stefan.floridaclassic.game.input
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import kotlin.math.exp
 
@@ -11,14 +14,16 @@ import kotlin.math.exp
  * @author Stefan Bayne
  * @since 2026-11-27
  */
-class TouchState(pixelsPerDp: Float = 1f) {
-    internal val deadZone = 6f * pixelsPerDp
-    private val fullSpeedRadius = 68f * pixelsPerDp
+class TouchState internal constructor(pixelsPerDp: Float, private val steeringResponse: TouchSteering) {
+    constructor(pixelsPerDp: Float = 1f) : this(pixelsPerDp, TouchSteering.Standard)
+
+    internal val deadZone = steeringResponse.deadZoneDp * pixelsPerDp
+    private val fullSpeedRadius = steeringResponse.fullSpeedRadiusDp * pixelsPerDp
     private val flickRadius = 24f * pixelsPerDp
     private val minFlickSpeed = 680f * pixelsPerDp
     private val maxFlickSpeed = 1600f * pixelsPerDp
     private var origin = Offset.Zero
-    private var displacement = Offset.Zero
+    private var displacement by mutableStateOf(Offset.Zero)
     private var steering = Offset.Zero
     private var glide = Offset.Zero
     private var glideSeconds = 0f
@@ -62,7 +67,7 @@ class TouchState(pixelsPerDp: Float = 1f) {
         glideSeconds = 0f
     }
 
-    /** Reads the runner's heading for a move without advancing the steering clock. */
+    /** Reads the current motion without advancing the steering clock. */
     fun direction(): Offset = when {
         steering != Offset.Zero -> steering
         isDragging -> dragTarget()
@@ -70,13 +75,17 @@ class TouchState(pixelsPerDp: Float = 1f) {
         else -> Offset.Zero
     }
 
+    internal fun moveDirection(): Offset = if (isDragging) dragTarget() else direction()
+
+    internal fun bubbleDeflection(): Offset = displacement / maxOf(fullSpeedRadius, displacement.getDistance())
+
     fun steeringForFrame(elapsedSeconds: Float): Offset {
         if (elapsedSeconds <= 0f || !elapsedSeconds.isFinite()) return Offset.Zero
 
         val target = if (isDragging) dragTarget() else glideTarget(elapsedSeconds)
         if (steering == Offset.Zero && target == Offset.Zero) return Offset.Zero
 
-        val timeConstant = if (target == Offset.Zero) brakeTime else turnTime
+        val timeConstant = if (target == Offset.Zero) brakeTime else steeringResponse.turnSeconds
         val before = steering
         val decay = exp(-elapsedSeconds / timeConstant)
         steering = target + (before - target) * decay
@@ -106,7 +115,6 @@ class TouchState(pixelsPerDp: Float = 1f) {
     }
 
     private companion object {
-        const val turnTime = 0.036f
         const val brakeTime = 0.022f
         const val stoppedSpeed = 0.02f
         const val glideDuration = 0.23f

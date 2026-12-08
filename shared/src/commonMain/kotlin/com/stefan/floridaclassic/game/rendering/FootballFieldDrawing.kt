@@ -145,8 +145,8 @@ private fun DrawScope.drawEndZone(
 ) {
     if (zone.height <= 0f) return
     val top = if (scoring) GameColors.endZoneDeepOrange else GameColors.endZoneDeepGreen
-    val bottom = if (scoring) GameColors.famuOrange else GameColors.endZoneBrightGreen
-    val accent = if (scoring) GameColors.endZoneDeepGreen else GameColors.famuOrange
+    val bottom = if (scoring) GameColors.miamiOrange else GameColors.endZoneBrightGreen
+    val accent = if (scoring) GameColors.endZoneDeepGreen else GameColors.miamiOrange
     drawRect(Brush.verticalGradient(listOf(top, bottom), endY = zone.height), size = zone)
 
     // Mirror the corner wedges to frame the lettering and keep the middle clear.
@@ -215,7 +215,7 @@ private fun DrawScope.drawMidfieldEmblem(field: Size, sectionHeight: Float, text
             close()
         }
         drawPath(diamond, GameColors.background)
-        drawPath(diamond, GameColors.famuOrange, style = Stroke(width = halfWidth * 0.035f))
+        drawPath(diamond, GameColors.miamiOrange, style = Stroke(width = halfWidth * 0.035f))
         val lettering = textMeasurer.measure(label, style = TextStyle(
             color = GameColors.cream, fontWeight = FontWeight.Black, fontStyle = FontStyle.Italic,
             fontSize = (halfWidth * 0.24f).toSp(),
@@ -239,5 +239,5 @@ private fun DrawScope.drawGoalposts(fieldWidth: Float, endZoneHeight: Float) {
         lineTo(centerX, stemY)
     }
     drawPath(goalposts, GameColors.background, style = Stroke(width = 5.dp.toPx()))
-    drawPath(goalposts, GameColors.bcuGold, style = Stroke(width = 2.5.dp.toPx()))
+    drawPath(goalposts, GameColors.daytonaGold, style = Stroke(width = 2.5.dp.toPx()))
 }

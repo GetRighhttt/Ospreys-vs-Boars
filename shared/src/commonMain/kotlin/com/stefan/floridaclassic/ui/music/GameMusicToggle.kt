@@ -41,7 +41,7 @@ internal fun GameMusicToggle(modifier: Modifier = Modifier, darkSurface: Boolean
     val ink = if (darkSurface) GameColors.cream else colors.text
     val outline = if (darkSurface) GameColors.rail else colors.outline
     val track = if (enabled) {
-        if (darkSurface) GameColors.famuOrange else colors.selection
+        if (darkSurface) GameColors.miamiOrange else colors.selection
     } else {
         if (darkSurface) GameColors.rail else colors.secondaryText
     }

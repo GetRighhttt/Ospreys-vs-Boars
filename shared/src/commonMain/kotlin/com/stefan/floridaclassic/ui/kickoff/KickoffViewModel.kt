@@ -5,48 +5,65 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.setValue
+import com.stefan.floridaclassic.data.records.PersonalBests
 import com.stefan.floridaclassic.game.model.DriveDifficulty
 import com.stefan.floridaclassic.resources.Res
+import com.stefan.floridaclassic.resources.choose_difficulty
 import com.stefan.floridaclassic.resources.home
-import com.stefan.floridaclassic.resources.title_screen
 import org.jetbrains.compose.resources.StringResource
 import com.stefan.floridaclassic.ui.difficultyLabelResource
 
-internal enum class GameScreen { Kickoff, Playbook, Home, Drive }
-
-internal data class DriveDifficultyUi(
-    val id: DriveDifficulty,
-    val label: StringResource,
-    val yardsBetweenWaves: Int,
-    val pressure: Int,
-    val defendersPerWave: Int,
-    val startingDefenders: Int,
-    val rushDurationMillis: Int,
-)
-
-internal data class DriveHomeUiState(
-    val options: List<DriveDifficultyUi>,
-    val selected: DriveDifficultyUi,
-)
-
+/**
+ * Owns menu navigation and builds the difficulty picker from the selected mode and saved records.
+ *
+ * @author Stefan Bayne
+ * @since 2026-12-05
+ */
 internal class KickoffViewModel(
-    screen: GameScreen = GameScreen.Kickoff,
+    private val personalBests: PersonalBests,
+    screen: GameScreen = GameScreen.Home,
     difficulty: DriveDifficulty = DriveDifficulty.Easy,
-    private var playbookReturn: GameScreen = GameScreen.Kickoff,
+    private var playbookReturn: GameScreen = GameScreen.Home,
+    mode: DriveMode = DriveMode.Kickoff,
 ) {
     var screen by mutableStateOf(screen)
         private set
     var difficulty by mutableStateOf(difficulty)
         private set
+    var mode by mutableStateOf(mode)
+        private set
 
     val homeState: DriveHomeUiState
-        get() = DriveHomeUiState(options, options.first { it.id == difficulty })
+        get() {
+            val redZoneChallenge = mode == DriveMode.RedZone
+            val displayedOptions = if (redZoneChallenge) options else options.map { option ->
+                val record = personalBests.records[option.id] ?: return@map option
+                option.copy(record = DriveDifficultyUi.Record(record.farthestYards, record.touchdowns))
+            }
+            return DriveHomeUiState(
+                displayedOptions,
+                displayedOptions.first { it.id == difficulty },
+                redZoneChallenge,
+            )
+        }
 
-    val playbookBackLabel: StringResource
-        get() = if (playbookReturn == GameScreen.Home) Res.string.home else Res.string.title_screen
+    val canAdvanceDifficulty: Boolean
+        get() = mode == DriveMode.Kickoff && difficulty.next != null
+
+    val playbookReturnLabel: StringResource
+        get() = if (playbookReturn == GameScreen.Difficulty) Res.string.choose_difficulty else Res.string.home
 
     fun showHome() {
         screen = GameScreen.Home
+    }
+
+    fun chooseMode(mode: DriveMode) {
+        this.mode = mode
+        showDifficulty()
+    }
+
+    fun showDifficulty() {
+        screen = GameScreen.Difficulty
     }
 
     fun showPlaybook() {
@@ -80,20 +97,35 @@ internal class KickoffViewModel(
                 yardsBetweenWaves = difficulty.yardsBetweenWaves,
                 pressure = difficulty.ordinal + 1,
                 defendersPerWave = difficulty.defendersPerWave,
-                startingDefenders = DriveDifficulty.STARTING_DEFENDERS,
+                kickoffDefenders = difficulty.kickoffDefenders,
+                redZoneDefenders = difficulty.redZoneDefenders,
                 rushDurationMillis = (previewRushDistanceDp / difficulty.defenderSpeedDp * 1000).toInt(),
             )
         }
 
-        val saver: Saver<KickoffViewModel, Any> = listSaver(
-            save = { listOf(it.screen.name, it.difficulty.name, it.playbookReturn.name) },
-            restore = { (screen, difficulty, playbookReturn) ->
+        fun saver(personalBests: PersonalBests): Saver<KickoffViewModel, Any> = listSaver(
+            save = { listOf(it.screen.name, it.difficulty.name, it.playbookReturn.name, it.mode.name) },
+            restore = { saved ->
+                val (screen, difficulty, playbookReturn) = saved
+                val mode = saved.getOrNull(3)
                 KickoffViewModel(
-                    GameScreen.valueOf(screen),
+                    personalBests,
+                    restoreScreen(screen, oldSave = mode == null),
                     DriveDifficulty.valueOf(difficulty),
-                    GameScreen.valueOf(playbookReturn),
+                    restoreScreen(playbookReturn, oldSave = mode == null),
+                    mode?.let(DriveMode::valueOf) ?: DriveMode.Kickoff,
                 )
             },
         )
+
+        private fun restoreScreen(name: String, oldSave: Boolean): GameScreen = when {
+            oldSave && name == "Kickoff" -> GameScreen.Home
+            oldSave && name == "Home" -> GameScreen.Difficulty
+            else -> GameScreen.valueOf(name)
+        }
     }
 }
+
+internal enum class GameScreen { Home, Playbook, Difficulty, Drive }
+
+internal enum class DriveMode { Kickoff, RedZone }

@@ -25,6 +25,8 @@ data class ArenaUiState(
     val defenderKnockbacks: Map<Int, DefenderKnockbackUi> = emptyMap(),
     val lastUsedMove: RunnerMoveUi? = null,
     val difficultyLabel: StringResource? = null,
+    val newPersonalBest: Int? = null,
+    val redZone: RedZoneUiState? = null,
 ) {
     enum class Outcome { Tackled, Touchdown }
 

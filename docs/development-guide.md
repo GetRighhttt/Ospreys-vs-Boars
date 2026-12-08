@@ -1,24 +1,9 @@
-# Florida Klassic development guide
+# Ospreys vs Boars development guide
 
 Learn Kotlin Multiplatform and Compose by building a small football game for
-Android, desktop, and iOS. Steer the FAMU runner past BCU defenders toward the
-Rattlers end zone. The lessons follow how input changes state, how time moves
+Android, desktop, and iOS. Steer the Miami Ospreys runner past Daytona Boars
+defenders toward the end zone. The lessons follow how input changes state, how time moves
 players, and how Canvas turns their positions into a screen.
-
-## Gameplay preview
-
-<p>
-  <img src="media/iphone-kickoff-title.png" width="225" alt="Florida Klassic title screen with Play and How to play">
-  <img src="media/iphone-drive-home-dark.png" width="225" alt="Difficulty picker in dark mode with the defensive rush preview and Easy selected">
-  <img src="media/iphone-drive-spin.png" width="225" alt="FAMU runner using Spin above the three move controls">
-</p>
-
-Captured on an iPhone 17 Pro. [See the difficulty picker in light mode.](media/iphone-drive-home-light.png)
-
-- [Watch the kickoff and playbook (12 sec, MP4)](media/kickoff-walkthrough.mp4?raw=true) covers the stadium reveal and all three playbook pages.
-- [Watch a drive (17 sec, MP4)](media/bcu-defender-drive.mp4?raw=true) follows a run from one defender to six, ending in a tackle.
-
-Both videos were recorded at the kickoff checkpoint with scripted steering and navigation.
 
 ## Start here
 
@@ -36,14 +21,13 @@ numbers follow the branch order in the table.
 4. Try a lesson's experiment. Predict the result, change one value, then run
    again and compare what you see with your prediction.
 
-The title screen opens in the stadium tunnel. Play opens the difficulty picker.
-How to play leads through three lessons on steering, defenders, and scoring.
-On the last page, tap **Choose difficulty** to open the same picker.
-Easy is selected when you first arrive.
+Home opens in the stadium tunnel. Both **Kickoff** and **Redzone** open the
+difficulty picker. Easy is selected when you first arrive. **How to play**
+leads through three lessons on steering, defenders, and scoring.
 
 The [stadium tunnel artwork](../shared/src/commonMain/composeResources/drawable/stadium_tunnel.jpg)
 ships as a shared Compose resource. A three-second pullback reveals the full
-image while Play and How to play stay available.
+image while the Home buttons stay available.
 
 <details>
 <summary>Stadium artwork prompt</summary>
@@ -54,9 +38,9 @@ Generated with the built-in ImageGen tool.
 
 </details>
 
-Use WASD or the arrow keys on desktop. Drag and hold with a finger or mouse to
-steer. Drag farther for more speed. Move back to where the drag began or
-release to stop. A quick flick on a touchscreen adds a short glide.
+On mobile, steer with the bubble and use the move buttons on the right. In
+landscape, the field sits between them. On desktop, use WASD, the arrow keys,
+or drag with a mouse. Drag farther for more speed and release to stop.
 
 Each lesson below describes its own checkpoint, from the circles in the tap
 lesson to the football uniforms used in later checkpoints.
@@ -65,19 +49,19 @@ The source code is available under the [MIT license](../LICENSE).
 
 ## Current gameplay
 
-The camera advances toward the Rattlers end zone at 32 dp per second. Both end
-zones are five yards deeper and have the Rattler mascot at their centers. The
+The camera advances toward the Ospreys end zone at 32 dp per second. Both end
+zones are five yards deeper and have the Osprey mascot at their centers. The
 runner starts in the near end zone and can run at up to 275 dp per second.
 Juke and Spin briefly move the runner faster to break through defenders.
 
-BCU starts chasing once the runner passes their own 1-yard line. The difficulty
+Daytona starts chasing once the runner passes their own 1-yard line. The difficulty
 sets the chase speed and when more defenders arrive.
 
 | Difficulty | Defender waves | Chase speed |
 | --- | --- | --- |
 | Easy | Start with two. Add one every 20 yards from upfield. | 150 dp/s |
-| Medium | Start with two. Add one every 15 yards from upfield or a sideline. | 170 dp/s |
-| Hard | Start with two. Add two every 10 yards from all sides. | 195 dp/s |
+| Medium | Start with three. Add one every 15 yards from upfield or a sideline. | 170 dp/s |
+| Hard | Start with four. Add two every 10 yards from all sides. | 195 dp/s |
 
 Revisiting a milestone keeps the defender count steady. The scoreboard shows
 yards to goal, difficulty, and the number of defenders on the field.
@@ -89,10 +73,19 @@ repeat it or choose another. Jukes push defenders on side contact. Spin can
 also hit a defender head-on, turning them as they slide away. The push can
 transfer to a second defender.
 
-A tackle stops the run. Once the far end is fully revealed,
+A tackle stops the Kickoff drive. Once the far end is fully revealed,
 reaching its goal line scores a touchdown. After a tackle, Try again restarts
 the same difficulty. A touchdown offers the next difficulty or a replay on
 Hard. Either result lets you return to the picker.
+
+Kickoff records the farthest yard reached during the drive, even if the runner
+retreats before a tackle. The difficulty picker shows each difficulty's local
+personal best and touchdown count.
+
+Redzone starts at Daytona's 20 with the goal line in view. Easy, Medium, and
+Hard start with three, four, and five defenders. The same formation waits for
+the first steering input or move on each attempt. One touchdown or three
+tackles ends the challenge.
 
 Follow a swipe into the game loop and work through examples of first contact,
 yardage, and chain knockback in the [drive movement and collision guide](drive-movement-and-collisions.md).
@@ -115,7 +108,7 @@ mobile screens with a shared engine.
 | `gameCore/src/commonMain/kotlin/com/stefan/floridaclassic/game/state/FieldCamera.kt` | World/viewport coordinates and automatic camera motion |
 | `gameCore/src/commonMain/kotlin/com/stefan/floridaclassic/game/state/ArenaState.kt` | Owns the runner, defenders, field size, and frame updates |
 | `gameCore/src/commonMain/kotlin/com/stefan/floridaclassic/game/physics/DefenderMovement.kt` | Pursuit direction and travel distance |
-| `shared/src/commonMain/kotlin/com/stefan/floridaclassic/game/rendering/DefenderDrawing.kt` | BCU uniform and heading toward the runner |
+| `shared/src/commonMain/kotlin/com/stefan/floridaclassic/game/rendering/DefenderDrawing.kt` | Daytona uniform and heading toward the runner |
 | `shared/src/commonMain/kotlin/com/stefan/floridaclassic/game/loop/GameLoop.kt` | Frame timing and elapsed-time updates |
 | `gameCore/src/commonMain/kotlin/com/stefan/floridaclassic/game/physics/PlayerMovement.kt` | Velocity-based movement within arena bounds |
 | `shared/src/commonMain/kotlin/com/stefan/floridaclassic/ui/arena/Arena.kt` | Canvas layout and arena rendering |
@@ -212,11 +205,11 @@ the history of the default `master` branch.
 | [`bayne/draw-player`](https://github.com/GetRighhttt/Famu-Kotlin-Arena-Game/tree/bayne/draw-player) | [Circle drawing and coordinates](#lesson-1-coordinates-and-shapes) |
 | [`bayne/tap-input`](https://github.com/GetRighhttt/Famu-Kotlin-Arena-Game/tree/bayne/tap-input) | [Observable position and tap gestures](#lesson-2-position-state-and-input) |
 | [`bayne/player-state`](https://github.com/GetRighhttt/Famu-Kotlin-Arena-Game/tree/bayne/player-state) | [Player data and arena boundaries](#lesson-3-player-state-and-arena-boundaries) |
-| [`bayne/color-scheme`](https://github.com/GetRighhttt/Famu-Kotlin-Arena-Game/tree/bayne/color-scheme) | [FAMU player colors and BCU opposition palette](#color-scheme-famu-and-bcu) |
+| [`bayne/color-scheme`](https://github.com/GetRighhttt/Famu-Kotlin-Arena-Game/tree/bayne/color-scheme) | [Player and defender colors](#color-scheme) |
 | [`bayne/game-loop`](https://github.com/GetRighhttt/Famu-Kotlin-Arena-Game/tree/bayne/game-loop) | [Frames, velocity, and elapsed time](#lesson-7-the-game-loop) |
 | [`bayne/keyboard-controls`](https://github.com/GetRighhttt/Famu-Kotlin-Arena-Game/tree/bayne/keyboard-controls) | [Held keys, focus, and diagonal movement](#lesson-8-keyboard-controls) |
 | [`bayne/touch-controls`](https://github.com/GetRighhttt/Famu-Kotlin-Arena-Game/tree/bayne/touch-controls) | [Continuous movement from touch input](#lesson-9-touch-controls) |
-| [`bayne/chasing-enemy`](https://github.com/GetRighhttt/Famu-Kotlin-Arena-Game/tree/bayne/chasing-enemy) | [Direction vectors and a chasing BCU defender](#lesson-10-a-chasing-bcu-defender) |
+| [`bayne/chasing-enemy`](https://github.com/GetRighhttt/Famu-Kotlin-Arena-Game/tree/bayne/chasing-enemy) | [Direction vectors and a chasing defender](#lesson-10-a-chasing-defender) |
 | [`bayne/collisions`](https://github.com/GetRighhttt/Famu-Kotlin-Arena-Game/tree/bayne/collisions) | [Circle contact, tackles, and restart](#lesson-11-tackles-and-restart) |
 | [`bayne/end-zone`](https://github.com/GetRighhttt/Famu-Kotlin-Arena-Game/tree/bayne/end-zone) | [Camera scrolling, field markings, and touchdown](#lesson-12-scrolling-a-world-through-a-viewport) |
 | [`bayne/gameday-presentation`](https://github.com/GetRighhttt/Famu-Kotlin-Arena-Game/tree/bayne/gameday-presentation) | [Stadium paint and a fixed yardage display](#lesson-13-painting-the-field-and-reading-the-drive) |
@@ -455,7 +448,7 @@ App.kt                       Shared entry point and composition
    input/TouchInput.kt       Drag gesture events
    input/TouchState.kt       Drag displacement and direction
    rendering/PlayerDrawing.kt  Compose drawing for player geometry
-   rendering/DefenderDrawing.kt  BCU uniform and heading
+   rendering/DefenderDrawing.kt  Daytona uniform and heading
    rendering/FootballFieldDrawing.kt  Yard lines and field paint
  ui/
    arena/Arena.kt            Arena screen layout and scene composition
@@ -487,48 +480,23 @@ The earlier two-player and double-tap experiments remain on `master` in their
 original commits. The rebuilt lesson sequence follows the concepts in teaching order. Select a
 published branch from the table above to study that checkpoint.
 
-## Color scheme: FAMU and BCU
+## Color scheme
 
-This describes the palette checkpoint before the defender lesson below.
+The `bayne/color-scheme` branch is the original palette checkpoint.
+On the current branch, `ui/theme/GameColors.kt` holds Miami's orange and green,
+Daytona's maroon and gold, and the field colors. Each team uses separate jersey
+and helmet colors.
 
-Branch: `bayne/color-scheme`, starting from `develop`.
+`drawPlayer` defaults to the Miami jersey color and accepts a color override.
+The `Player` data class and input code work with position and movement, so
+neither needs team colors.
 
-The game is inspired by the annual [Florida Classic](https://floridaclassic.org/about/)
-between FAMU and Bethune-Cookman in Orlando. The intended direction is an
-arcade interpretation of that football rivalry, with FAMU as the player side
-and BCU as the opposition. The gameplay direction is a FAMU runner weaving
-through BCU football defenders. Scoring and round rules are still open; this
-lesson establishes the palette and field appearance. The original survival-game
-lesson sequence is a learning roadmap that we can adapt as football mechanics take shape.
+In `Color(0xFFE86F2B)`, the first `FF` is full opacity. The remaining six
+hexadecimal digits are the jersey's red, green, and blue channels.
 
-| Color | Web value | Game use |
-| --- | --- | --- |
-| FAMU Athletics orange | `#F4811F` | Player |
-| FAMU Athletics green | `#008344` | Arena boundary |
-| BCU Blood Maroon | `#860038` | Defined for future opposition |
-| BCU Sun Gold | `#FDB913` | Defined for future opposition accents |
-
-FAMU values use the HEX (WEB) entries on page 33 of the
-[FAMU Athletics style guide](https://famuathletics.com/pdf9/4488310.pdf).
-These are the athletics palette; university publications can use other
-orange and green specifications. BCU values use the primary colors on page 6
-of its [university brand guide](https://www.cookman.edu/creative-services/documents/b-cu-brand-guidelines.pdf).
-
-`ui/theme/GameColors.kt` owns these colors and two custom dark green surfaces:
-`#07160D` for the background and `#102C1D` for the arena. These surfaces are
-chosen for the game, not official school colors. BCU colors are defined but
-no opposition is drawn yet. Field markings use the custom pale color `#CEDFD2`.
-
-`Arena` reads the surface and border colors. `drawPlayer` defaults to FAMU
-orange and still accepts a color override. The `Player` data class and input
-code do not need school-color properties.
-
-In `Color(0xFFF4811F)`, the first `FF` is full opacity. The remaining six
-hexadecimal digits are the web color's red, green, and blue channels.
-
-Experiment: change the call to `drawPlayer(it, color = GameColors.bcuMaroon)`
-in `Arena.kt`, then restore it. The player changes sides visually without any
-change to its geometry or input handling.
+Experiment by passing `GameColors.daytonaJersey` as the player color in
+`Arena.kt`, then restore it. The jersey changes without a change to the
+player's geometry or input handling.
 
 ## Drawing the football field
 
@@ -745,7 +713,7 @@ the 160.dp/s build. After Stefan requested 240.dp/s, all platform build checks
 and 22 unit tests passed again, and the updated build was installed and opened
 on the same device for hands-on speed tuning.
 
-## Lesson 10: a chasing BCU defender
+## Lesson 10: a chasing defender
 
 This describes the pursuit checkpoint before the collision lesson below.
 
@@ -796,7 +764,7 @@ arena's measurement callback so the new state receives its field size.
 
 `game/rendering/DefenderDrawing.kt` reuses `drawPlayer` for the maroon body and
 adds a gold stroke inside its radius. The field is drawn first, the defender
-second, and the FAMU runner last. On complete overlap, the runner covers the
+second, and the Miami runner last. On complete overlap, the runner covers the
 defender. Move the runner again and the defender becomes visible as it follows.
 
 This lesson has pursuit but no collision outcome. The defender can overlap the
@@ -935,15 +903,15 @@ within that viewport.
 `FootballFieldDrawing.kt` draws yard numbers on both sides in the sequence
 10, 20, 30, 40, 50, 40, 30, 20, 10. Their y-coordinates use fractions of the
 full playing field, so text and lines scroll together. The end zones are shaded
-green. The far end says RATTLERS! and has gold uprights, a crossbar, and a stem.
+green. The far end says OSPREYS! and has gold uprights, a crossbar, and a stem.
 
 Two columns of short hash marks divide each ten-yard interval into single yards.
 A thin line crosses the field at five yards. Each mark uses the same camera
 translation as the numbers, so their spacing stays consistent while scrolling.
 
 Each player is drawn around a local center. The renderer scales the uniform to
-the player radius, then places it at the world position. The BCU helmet points
-toward the runner. FAMU faces upfield with the football tucked under one arm.
+the player radius, then places it at the world position. The defender helmet points
+toward the runner. The Miami runner faces upfield with the football tucked under one arm.
 Tackle detection still uses the radius around each center.
 
 When camera offset reaches zero, the far end zone is fully visible. The runner
@@ -977,7 +945,7 @@ Verification: all 54 shared tests and both desktop rendering tests passed.
 Desktop and Android builds and shared iOS compilation also passed. The real
 App rendering test measured approximately 32 pixels of yard-line movement over
 one second at density 1. Desktop-sized screenshots confirmed numbered yard
-lines, goalposts, and RATTLERS! lettering. The desktop app was reopened with
+lines, goalposts, and OSPREYS! lettering. The desktop app was reopened with
 this build. Scrolling pauses on a tackle or touchdown until Try again.
 
 
@@ -1043,16 +1011,15 @@ then stay steady when the runner moves back downfield.
 
 ## Lesson 15: app icons
 
-Branch `bayne/app-icon` adds a rattler wearing an orange football helmet, with
-FAMU green accents and a football. The same artwork is used by the Android and
-iOS launchers and the desktop window.
+Branch `bayne/app-icon` introduced launcher artwork. The current game uses the
+Miami Osprey wearing an orange football helmet. Android, iOS, and desktop use
+the same artwork.
 
-<img src="../assets/app-icon/app-icon.png" width="160" alt="Rattler football app icon in orange and green">
+<img src="../assets/app-icon/app-icon.png" width="160" alt="Osprey football app icon">
 
 Android uses an adaptive icon. The transparent foreground and dark green
 background are separate resources, so the launcher can apply its own mask.
-The foreground has extra space around the drawing to keep the helmet and
-football inside that mask. Android 13 and later also have a monochrome layer
+The foreground has extra space around the drawing to keep the helmet inside that mask. Android 13 and later also have a monochrome layer
 for themed icons. The manifest selects the icon for both regular and round
 launcher shapes.
 
@@ -1060,8 +1027,7 @@ The iOS asset catalog contains an opaque 1024-pixel square. Xcode generates
 the smaller app-icon sizes from it. The desktop window loads a 512-pixel PNG
 once with `remember` and passes its painter to `Window`.
 
-The [artwork notes](../assets/app-icon/README.md) contain the generation prompt
-and exported asset paths. Android installation and icon rendering were checked
+The [artwork notes](../assets/app-icon/README.md) list the original artwork and the exported asset paths. Android installation and icon rendering were checked
 on the connected Samsung SM-G990U. The Android and desktop builds passed,
 and Xcode's asset compiler accepted the iOS catalog. The signed iOS app also
 built and launched on a physical iPhone 17 Pro.

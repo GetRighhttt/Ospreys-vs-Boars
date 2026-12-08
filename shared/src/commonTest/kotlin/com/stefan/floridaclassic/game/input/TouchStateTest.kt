@@ -14,6 +14,24 @@ import kotlin.test.assertTrue
  */
 class TouchStateTest {
     @Test
+    fun thumbstickIgnoresTheFirstTenthOfTravelAndUsesTheLatestDirectionForMoves() {
+        val state = TouchState(1f, TouchSteering.Thumbstick)
+        state.start(Offset.Zero)
+        state.dragTo(Offset(4.4f, 0f))
+        assertEquals(Offset.Zero, state.steeringForFrame(1f / 60f))
+        state.dragTo(Offset(4.5f, 0f))
+        assertTrue(state.steeringForFrame(1f / 60f).x > 0f)
+
+        state.dragTo(Offset(44f, 0f))
+        state.steeringForFrame(0.2f)
+        state.dragTo(Offset(0f, -44f))
+        assertEquals(Offset(0f, -1f), state.moveDirection())
+        assertEquals(Offset(0f, -1f), state.bubbleDeflection())
+        state.release(Offset.Zero)
+        assertEquals(Offset.Zero, state.bubbleDeflection())
+    }
+
+    @Test
     fun smallDeflectionsSteerGentlyAndFullDeflectionBuildsSpeed() {
         val state = TouchState()
         state.start(Offset(100f, 100f))

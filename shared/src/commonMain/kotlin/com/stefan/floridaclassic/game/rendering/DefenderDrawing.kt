@@ -38,14 +38,14 @@ fun DrawScope.drawDefender(
         val flash = (remaining - 0.68f) / 0.32f
         val radius = minOf(defender.radius, size.minDimension / 2f)
         drawCircle(
-            GameColors.bcuGold.copy(alpha = 0.53f * flash),
+            GameColors.daytonaGold.copy(alpha = 0.53f * flash),
             radius = radius * (1.16f + 0.45f * (1f - flash)),
             center = defender.position,
             style = Stroke(width = radius * 0.09f),
         )
     }
     drawFootballPlayer(
-        defender, jersey = GameColors.bcuMaroon, helmet = GameColors.bcuGold, heading = heading + turn,
+        defender, jersey = GameColors.daytonaJersey, helmet = GameColors.daytonaHelmet, heading = heading + turn,
         carriesBall = false, widthScale = 1f + 0.16f * brace,
         lengthScale = 1f - 0.20f * brace, stride = stride,
     )

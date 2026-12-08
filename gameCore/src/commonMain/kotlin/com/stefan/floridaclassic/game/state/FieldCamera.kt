@@ -4,7 +4,7 @@ import com.stefan.floridaclassic.game.model.FieldVector
 import com.stefan.floridaclassic.game.model.FieldSize
 
 /**
- * Views a taller field through a screen-sized viewport, starting at its near end.
+ * Views a taller field through a screen-sized viewport.
  *
  * The offset is the world y-coordinate at the top of the viewport. Decreasing
  * it reveals the far end: screenY = worldY - offsetY. Speed is pixels per second.
@@ -12,7 +12,11 @@ import com.stefan.floridaclassic.game.model.FieldSize
  * @author Stefan Bayne
  * @since 2026-11-27
  */
-class FieldCamera(private val fieldScreens: Float = 3f, private val extraEndZoneYards: Float = 0f) {
+class FieldCamera(
+    private val fieldScreens: Float = 3f,
+    private val extraEndZoneYards: Float = 0f,
+    private val startAtFarEnd: Boolean = false,
+) {
     var viewport = FieldSize.Zero
         private set
     var offsetY = 0f
@@ -30,10 +34,14 @@ class FieldCamera(private val fieldScreens: Float = 3f, private val extraEndZone
     /**
      * Keep the same fraction of camera travel remaining after a resize.
      * For example, halfway through a 1200-pixel range becomes halfway through a
-     * 1600-pixel range. The initial measurement starts at the near end.
+     * 1600-pixel range. The initial measurement uses the starting end.
      */
     fun resize(bounds: FieldSize) {
-        val fraction = if (maxOffset > 0f) offsetY / maxOffset else 1f
+        val fraction = when {
+            maxOffset > 0f -> offsetY / maxOffset
+            startAtFarEnd -> 0f
+            else -> 1f
+        }
         viewport = bounds
         offsetY = maxOffset * fraction
     }
@@ -59,7 +67,9 @@ class FieldCamera(private val fieldScreens: Float = 3f, private val extraEndZone
         return ((leadingEdge - endZoneHeight) / playingHeight).coerceIn(0f, 1f) * 100f
     }
 
-    fun reset() { offsetY = maxOffset }
+    fun reset() {
+        offsetY = if (startAtFarEnd) 0f else maxOffset
+    }
     /**
      * A world point at y = 1400 appears at screen y = 200 when offsetY is 1200.
      */

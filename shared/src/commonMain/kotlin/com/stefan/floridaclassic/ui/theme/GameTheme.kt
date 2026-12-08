@@ -49,7 +49,7 @@ private val darkColors = GameColorScheme(
     text = GameColors.cream,
     secondaryText = Color(0xFFB6C8B9),
     selectedSurface = Color(0xFF183524),
-    selection = GameColors.famuOrange,
+    selection = GameColors.miamiOrange,
     resultSurface = Color(0xFF102519),
 )
 

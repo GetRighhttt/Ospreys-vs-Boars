@@ -35,9 +35,15 @@ import com.stefan.floridaclassic.resources.Res
 import com.stefan.floridaclassic.resources.choose_difficulty
 import com.stefan.floridaclassic.resources.next_difficulty
 import com.stefan.floridaclassic.resources.play_again
+import com.stefan.floridaclassic.resources.red_zone_attempt
+import com.stefan.floridaclassic.resources.red_zone_lost
+import com.stefan.floridaclassic.resources.red_zone_play_again
+import com.stefan.floridaclassic.resources.red_zone_try_again
+import com.stefan.floridaclassic.resources.red_zone_won
 import com.stefan.floridaclassic.resources.result_defense
 import com.stefan.floridaclassic.resources.result_end_zone
 import com.stefan.floridaclassic.resources.result_offense
+import com.stefan.floridaclassic.resources.result_personal_best
 import com.stefan.floridaclassic.resources.result_tackled
 import com.stefan.floridaclassic.resources.result_touchdown
 import com.stefan.floridaclassic.resources.result_yards_short
@@ -59,11 +65,14 @@ fun RunResultOverlay(
     onRestart: () -> Unit,
     onHome: (() -> Unit)? = null,
     onNextDifficulty: (() -> Unit)? = null,
+    newPersonalBest: Int? = null,
+    redZone: RedZoneUiState? = null,
 ) {
     val colors = LocalGameColors.current
     val scored = status == Outcome.Touchdown
-    val teamColor = if (scored) GameColors.arenaSurface else GameColors.bcuMaroon
+    val teamColor = if (scored) GameColors.arenaSurface else GameColors.daytonaMaroon
     val advance = if (scored) onNextDifficulty else null
+    val challengeComplete = redZone != null && (scored || !redZone.hasAttemptsLeft)
     Column(
         modifier = Modifier.widthIn(max = 320.dp).fillMaxWidth()
             .clip(RoundedCornerShape(22.dp))
@@ -79,7 +88,12 @@ fun RunResultOverlay(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             BasicText(
-                stringResource(if (scored) Res.string.result_touchdown else Res.string.result_tackled),
+                stringResource(when {
+                    challengeComplete && scored -> Res.string.red_zone_won
+                    challengeComplete -> Res.string.red_zone_lost
+                    scored -> Res.string.result_touchdown
+                    else -> Res.string.result_tackled
+                }),
                 modifier = Modifier.semantics {
                     heading()
                     liveRegion = LiveRegionMode.Polite
@@ -91,6 +105,18 @@ fun RunResultOverlay(
                 else pluralStringResource(Res.plurals.result_yards_short, yardsToGoal, yardsToGoal),
                 style = TextStyle(color = colors.text, fontSize = 16.sp),
             )
+            if (redZone != null) {
+                BasicText(
+                    stringResource(Res.string.red_zone_attempt, redZone.attempt, redZone.attemptLimit),
+                    style = TextStyle(color = colors.text, fontSize = 14.sp, fontWeight = FontWeight.Bold),
+                )
+            }
+            if (newPersonalBest != null) {
+                BasicText(
+                    stringResource(Res.string.result_personal_best, newPersonalBest),
+                    style = TextStyle(color = colors.text, fontSize = 14.sp, fontWeight = FontWeight.Bold),
+                )
+            }
             Box(
                 modifier = Modifier.fillMaxWidth().padding(top = 6.dp)
                     .clip(RoundedCornerShape(14.dp)).background(teamColor)
@@ -98,6 +124,8 @@ fun RunResultOverlay(
                 contentAlignment = Alignment.Center,
             ) {
                 val action = when {
+                    challengeComplete -> Res.string.red_zone_play_again
+                    redZone != null -> Res.string.red_zone_try_again
                     advance != null -> Res.string.next_difficulty
                     scored -> Res.string.play_again
                     else -> Res.string.try_again

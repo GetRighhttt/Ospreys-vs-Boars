@@ -1,9 +1,15 @@
 package com.stefan.floridaclassic.ui.arena
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -28,9 +34,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import com.stefan.floridaclassic.resources.Res
-import com.stefan.floridaclassic.resources.end_zone_rattler
+import com.stefan.floridaclassic.resources.osprey_mascot
 import org.jetbrains.compose.resources.imageResource
+import com.stefan.floridaclassic.game.input.LocalTouchSteering
 import com.stefan.floridaclassic.game.input.TouchState
+import com.stefan.floridaclassic.game.input.TouchSteering
 import com.stefan.floridaclassic.game.input.touchControls
 import com.stefan.floridaclassic.game.rendering.drawDefender
 import com.stefan.floridaclassic.game.rendering.drawFootballField
@@ -38,6 +46,7 @@ import com.stefan.floridaclassic.game.rendering.drawPlayer
 import com.stefan.floridaclassic.ui.theme.GameColors
 import com.stefan.floridaclassic.resources.field_completed
 import com.stefan.floridaclassic.resources.field_description
+import com.stefan.floridaclassic.resources.field_joystick
 import com.stefan.floridaclassic.resources.field_steering
 import com.stefan.floridaclassic.resources.field_stopped
 import org.jetbrains.compose.resources.pluralStringResource
@@ -46,7 +55,7 @@ import com.stefan.floridaclassic.game.rendering.footballFieldLettering
 
 /**
  * Translates world drawings through the camera and overlays a stopped-run result.
- * Field gestures are enabled only during a running round.
+ * The steering bubble and the field each receive touch input in their own layouts.
  *
  * @author Stefan Bayne
  * @since 2026-11-27
@@ -62,81 +71,146 @@ fun Arena(
     onHome: (() -> Unit)? = null,
     onNextDifficulty: (() -> Unit)? = null,
 ) {
-    val textMeasurer = rememberTextMeasurer()
-    val endZoneMark = imageResource(Res.drawable.end_zone_rattler)
-    val fieldLettering = footballFieldLettering()
-    val fieldStatus = stringResource(when (state.outcome) {
-        Outcome.Tackled -> Res.string.field_stopped
-        Outcome.Touchdown -> Res.string.field_completed
-        null -> Res.string.field_steering
-    })
-    val fieldDescription = pluralStringResource(
-        Res.plurals.field_description, state.defenders.size, state.defenders.size, fieldStatus,
-    )
-    val tackle = remember(state.outcome) { Animatable(0f) }
-    LaunchedEffect(state.outcome) {
-        if (state.outcome == Outcome.Tackled) tackle.animateTo(1f, tween(durationMillis = 220))
+    val hasSteeringBubble = onMove != null && LocalTouchSteering.current == TouchSteering.Thumbstick
+    val field = @Composable { fieldModifier: Modifier ->
+        ArenaField(
+            state, touchState, hasSteeringBubble, onArenaSizeChanged,
+            onRestart, onHome, onNextDifficulty, fieldModifier,
+        )
     }
-    Column(
-        modifier = modifier.fillMaxSize()
-            .background(GameColors.background)
-            .safeDrawingPadding()
-            .padding(horizontal = 12.dp, vertical = 4.dp),
-    ) {
-        MatchupStrip()
-        Box(Modifier.weight(1f)) {
-            Canvas(
-                modifier = Modifier.fillMaxSize()
-                    .border(1.dp, GameColors.rail)
-                    .clipToBounds()
-                    .onSizeChanged { onArenaSizeChanged(it.toSize()) }
-                    .then(if (state.isRunning) Modifier.touchControls(touchState) else Modifier)
-                    .semantics {
-                        contentDescription = fieldDescription
-                    },
-            ) {
-                translate(top = -state.cameraOffsetY) {
-                    drawFootballField(
-                        state.fieldSize, state.endZoneHeight, textMeasurer, fieldLettering,
-                        visibleTop = state.cameraOffsetY, endZoneMark = endZoneMark,
-                    )
-                    state.defenders.forEachIndexed { index, defender ->
-                        drawDefender(
-                            defender,
-                            state.player?.position,
-                            knockback = state.defenderKnockbacks[index],
-                        )
-                    }
-                    state.player?.let { player ->
-                        drawPlayer(
-                            player,
-                            move = state.activeMove,
-                            facingDegrees = state.runnerHeading,
-                            moveProgress = state.moveProgress,
-                            tackleProgress = if (state.outcome == Outcome.Tackled) tackle.value else null,
-                        )
-                    }
-                }
-            }
-            val outcome = state.outcome
-            if (outcome != null && (outcome != Outcome.Tackled || tackle.value == 1f)) {
-                Box(
-                    modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.48f)).padding(16.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    RunResultOverlay(outcome, state.yardsToGoal, onRestart, onHome, onNextDifficulty)
-                }
-            }
-        }
+    val moves = @Composable { moveModifier: Modifier, stacked: Boolean ->
         if (onMove != null) {
             RunnerMoveControls(
                 activeMove = state.activeMove,
                 lastUsedMove = state.lastUsedMove,
                 enabled = state.isRunning,
                 onMove = onMove,
-                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                modifier = moveModifier,
+                stacked = stacked,
+                alignEnd = hasSteeringBubble,
             )
         }
-        DriveStrip(state.yardsToGoal, state.defenders.size, state.difficultyLabel)
+    }
+    val scoreboard = @Composable {
+        DriveStrip(state.yardsToGoal, state.defenders.size, state.difficultyLabel, state.redZone)
+    }
+    BoxWithConstraints(
+        modifier.fillMaxSize()
+            .background(GameColors.background)
+            .safeDrawingPadding()
+            .padding(horizontal = 12.dp, vertical = 4.dp),
+    ) {
+        val useSideControls = maxWidth > maxHeight && maxWidth >= 550.dp &&
+            (hasSteeringBubble || maxHeight < 500.dp)
+        Column(Modifier.fillMaxSize()) {
+            MatchupStrip()
+            if (useSideControls) {
+                Row(
+                    Modifier.weight(1f).fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (hasSteeringBubble) SteeringBubble(touchState, state.isRunning)
+                    field(Modifier.weight(1f).fillMaxHeight())
+                    Column(
+                        Modifier.width(152.dp).fillMaxHeight().verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.Center,
+                    ) {
+                        moves(Modifier.fillMaxWidth(), true)
+                        scoreboard()
+                    }
+                }
+            } else {
+                field(Modifier.weight(1f).fillMaxWidth())
+                if (hasSteeringBubble) {
+                    Row(
+                        Modifier.fillMaxWidth().padding(top = 6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        SteeringBubble(touchState, state.isRunning)
+                        moves(Modifier.weight(1f), false)
+                    }
+                } else {
+                    moves(Modifier.fillMaxWidth().padding(vertical = 4.dp), false)
+                }
+                scoreboard()
+            }
+        }
+    }
+}
+
+@Composable
+private fun ArenaField(
+    state: ArenaUiState,
+    touchState: TouchState,
+    hasSteeringBubble: Boolean,
+    onArenaSizeChanged: (Size) -> Unit,
+    onRestart: () -> Unit,
+    onHome: (() -> Unit)?,
+    onNextDifficulty: (() -> Unit)?,
+    modifier: Modifier,
+) {
+    val textMeasurer = rememberTextMeasurer()
+    val endZoneMark = imageResource(Res.drawable.osprey_mascot)
+    val fieldLettering = footballFieldLettering()
+    val fieldStatus = stringResource(when (state.outcome) {
+        Outcome.Tackled -> Res.string.field_stopped
+        Outcome.Touchdown -> Res.string.field_completed
+        null -> if (hasSteeringBubble) Res.string.field_joystick else Res.string.field_steering
+    })
+    val fieldDescription = pluralStringResource(
+        Res.plurals.field_description, state.defenders.size, state.defenders.size, fieldStatus,
+    )
+    val tackle = remember(state.outcome) { Animatable(0f) }
+    LaunchedEffect(state.outcome) {
+        if (state.outcome == Outcome.Tackled) tackle.playTackleImpact()
+    }
+    Box(modifier) {
+        Canvas(
+            modifier = Modifier.fillMaxSize()
+                .border(1.dp, GameColors.rail)
+                .clipToBounds()
+                .onSizeChanged { onArenaSizeChanged(it.toSize()) }
+                .then(if (state.isRunning && !hasSteeringBubble) Modifier.touchControls(touchState) else Modifier)
+                .semantics {
+                    contentDescription = fieldDescription
+                },
+        ) {
+            translate(top = -state.cameraOffsetY) {
+                drawFootballField(
+                    state.fieldSize, state.endZoneHeight, textMeasurer, fieldLettering,
+                    visibleTop = state.cameraOffsetY, endZoneMark = endZoneMark,
+                )
+                state.defenders.forEachIndexed { index, defender ->
+                    drawDefender(
+                        defender,
+                        state.player?.position,
+                        knockback = state.defenderKnockbacks[index],
+                    )
+                }
+                state.player?.let { player ->
+                    drawPlayer(
+                        player,
+                        move = state.activeMove,
+                        facingDegrees = state.runnerHeading,
+                        moveProgress = state.moveProgress,
+                        tackleProgress = if (state.outcome == Outcome.Tackled) tackle.value else null,
+                    )
+                }
+            }
+        }
+        val outcome = state.outcome
+        if (outcome != null && (outcome != Outcome.Tackled || tackle.value == 1f)) {
+            Box(
+                modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.48f)).padding(16.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                RunResultOverlay(
+                    outcome, state.yardsToGoal, onRestart, onHome, onNextDifficulty,
+                    state.newPersonalBest, state.redZone,
+                )
+            }
+        }
     }
 }

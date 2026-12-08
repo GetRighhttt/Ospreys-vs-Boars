@@ -7,6 +7,7 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -21,8 +22,10 @@ import androidx.compose.ui.unit.sp
 import com.stefan.floridaclassic.resources.Res
 import com.stefan.floridaclassic.resources.app_name
 import com.stefan.floridaclassic.resources.defenders_on_field
-import com.stefan.floridaclassic.resources.team_bcu
-import com.stefan.floridaclassic.resources.team_famu
+import com.stefan.floridaclassic.resources.red_zone_attempt
+import com.stefan.floridaclassic.resources.red_zone_ready
+import com.stefan.floridaclassic.resources.team_daytona
+import com.stefan.floridaclassic.resources.team_miami
 import com.stefan.floridaclassic.resources.yards_remaining_description
 import com.stefan.floridaclassic.resources.yards_remaining_label
 import com.stefan.floridaclassic.ui.music.GameMusicToggle
@@ -49,7 +52,7 @@ internal fun MatchupStrip() {
             for (stripe in 0..2) {
                 val x = size.width * (0.07f + stripe * 0.26f)
                 drawLine(
-                    if (stripe == 0) GameColors.cream else GameColors.famuOrange,
+                    if (stripe == 0) GameColors.cream else GameColors.miamiOrange,
                     Offset(x, size.height * 0.85f), Offset(x + size.width * 0.26f, size.height * 0.15f),
                     strokeWidth = size.width * 0.13f,
                 )
@@ -59,8 +62,8 @@ internal fun MatchupStrip() {
             stringResource(Res.string.app_name), modifier = Modifier.weight(1f),
             style = GameTypography.wordmark.copy(color = GameColors.cream, fontSize = 21.sp),
         )
-        TeamLabel(stringResource(Res.string.team_famu), GameColors.arenaSurface)
-        TeamLabel(stringResource(Res.string.team_bcu), GameColors.bcuMaroon)
+        TeamLabel(stringResource(Res.string.team_miami), GameColors.arenaSurface)
+        TeamLabel(stringResource(Res.string.team_daytona), GameColors.daytonaMaroon)
         GameMusicToggle()
     }
 }
@@ -75,7 +78,12 @@ private fun TeamLabel(name: String, background: Color) {
 
 /** The strip sits below the Canvas so the drive stays readable as the field scrolls. */
 @Composable
-internal fun DriveStrip(yardsToGoal: Int, defenderCount: Int, difficultyLabel: StringResource?) {
+internal fun DriveStrip(
+    yardsToGoal: Int,
+    defenderCount: Int,
+    difficultyLabel: StringResource?,
+    redZone: RedZoneUiState?,
+) {
     Column(
         modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -95,10 +103,31 @@ internal fun DriveStrip(yardsToGoal: Int, defenderCount: Int, difficultyLabel: S
             }
             BasicText(
                 pluralStringResource(Res.plurals.defenders_on_field, defenderCount, defenderCount),
-                style = TextStyle(color = GameColors.bcuGold, fontSize = 12.sp, fontWeight = FontWeight.Bold),
+                style = TextStyle(color = GameColors.daytonaGold, fontSize = 12.sp, fontWeight = FontWeight.Bold),
             )
         }
-        DriveMeter(yardsToGoal)
+        if (redZone != null) {
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                BasicText(
+                    stringResource(Res.string.red_zone_attempt, redZone.attempt, redZone.attemptLimit),
+                    style = TextStyle(color = GameColors.cream, fontSize = 12.sp, fontWeight = FontWeight.Bold),
+                )
+                // Keep the field the same height when the ready hint wraps.
+                val hintModifier = if (redZone.ready) Modifier else {
+                    Modifier.alpha(0f).clearAndSetSemantics {}
+                }
+                BasicText(
+                    stringResource(Res.string.red_zone_ready),
+                    modifier = hintModifier,
+                    style = TextStyle(color = GameColors.fieldLine, fontSize = 12.sp),
+                )
+            }
+        }
+        DriveMeter(yardsToGoal, totalYards = if (redZone == null) 100 else 20)
     }
 }
 
@@ -128,16 +157,17 @@ private fun YardsRemaining(yards: Int) {
  * fill fraction, so a runner 24 yards upfield fills two segments and 40% of the third.
  */
 @Composable
-private fun DriveMeter(yardsToGoal: Int) {
+private fun DriveMeter(yardsToGoal: Int, totalYards: Int) {
     Canvas(Modifier.fillMaxWidth().height(5.dp)) {
         val gap = 2.dp.toPx().coerceAtMost(size.width / 20f)
-        val width = (size.width - 9 * gap) / 10
-        val yardsUpfield = 100 - yardsToGoal
-        repeat(10) { segment ->
+        val segments = totalYards / 10
+        val width = (size.width - (segments - 1) * gap) / segments
+        val yardsUpfield = totalYards - yardsToGoal
+        repeat(segments) { segment ->
             val left = Offset(segment * (width + gap), 0f)
             val fill = ((yardsUpfield - segment * 10) / 10f).coerceIn(0f, 1f)
             drawRect(GameColors.rail, left, Size(width, size.height))
-            drawRect(GameColors.famuOrange, left, Size(width * fill, size.height))
+            drawRect(GameColors.miamiOrange, left, Size(width * fill, size.height))
         }
     }
 }

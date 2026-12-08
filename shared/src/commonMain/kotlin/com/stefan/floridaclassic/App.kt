@@ -7,16 +7,22 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.backhandler.BackHandler
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
+import com.stefan.floridaclassic.data.records.PersonalBests
+import com.stefan.floridaclassic.data.records.rememberPersonalBests
 import com.stefan.floridaclassic.game.model.DriveDifficulty
 import com.stefan.floridaclassic.game.input.KeyboardState
+import com.stefan.floridaclassic.game.input.LocalTouchSteering
 import com.stefan.floridaclassic.game.input.TouchState
 import com.stefan.floridaclassic.game.input.keyboardControls
 import com.stefan.floridaclassic.game.loop.GameLoop
 import com.stefan.floridaclassic.ui.arena.ArenaViewModel
 import com.stefan.floridaclassic.ui.arena.RunnerMoveUi
 import com.stefan.floridaclassic.ui.arena.Arena
+import com.stefan.floridaclassic.ui.kickoff.DriveMode
 import com.stefan.floridaclassic.ui.kickoff.KickoffScreen
 import com.stefan.floridaclassic.ui.kickoff.DriveHomeScreen
 import com.stefan.floridaclassic.ui.kickoff.GameScreen
@@ -46,54 +52,71 @@ fun App(
     }
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun GameScreenContent(useKeyboardHints: Boolean, onDarkSystemBarIcons: (Boolean) -> Unit) {
-    val kickoff = rememberSaveable(saver = KickoffViewModel.saver) { KickoffViewModel() }
-    val darkSystemBarIcons = kickoff.screen == GameScreen.Home && !LocalGameColors.current.isDark
+    val personalBests = rememberPersonalBests()
+    val kickoffSaver = remember(personalBests) { KickoffViewModel.saver(personalBests) }
+    val kickoff = rememberSaveable(personalBests, saver = kickoffSaver) { KickoffViewModel(personalBests) }
+    val darkSystemBarIcons = kickoff.screen == GameScreen.Difficulty && !LocalGameColors.current.isDark
     SideEffect { onDarkSystemBarIcons(darkSystemBarIcons) }
+    BackHandler(enabled = kickoff.screen == GameScreen.Difficulty, onBack = kickoff::showHome)
+    BackHandler(enabled = kickoff.screen == GameScreen.Drive, onBack = kickoff::showDifficulty)
     when (kickoff.screen) {
-        GameScreen.Kickoff -> KickoffScreen(
-            onPlay = kickoff::showHome,
+        GameScreen.Home -> KickoffScreen(
+            onKickoff = { kickoff.chooseMode(DriveMode.Kickoff) },
+            onRedZone = { kickoff.chooseMode(DriveMode.RedZone) },
             onPlaybook = kickoff::showPlaybook,
         )
         GameScreen.Playbook -> PlaybookScreen(
             useKeyboardHints = useKeyboardHints,
-            backLabel = kickoff.playbookBackLabel,
-            onBack = kickoff::leavePlaybook,
-            onFinish = kickoff::showHome,
+            returnLabel = kickoff.playbookReturnLabel,
+            onExit = kickoff::leavePlaybook,
         )
-        GameScreen.Home -> DriveHomeScreen(
+        GameScreen.Difficulty -> DriveHomeScreen(
             state = kickoff.homeState,
             onDifficultyChange = kickoff::selectDifficulty,
             onPlaybook = kickoff::showPlaybook,
+            onBack = kickoff::showHome,
             onStart = kickoff::startDrive,
         )
         // The arena and its frame clock enter composition together when a drive starts.
-        GameScreen.Drive -> key(kickoff.difficulty) {
+        GameScreen.Drive -> key(kickoff.mode, kickoff.difficulty) {
             Drive(
                 difficulty = kickoff.difficulty,
-                onHome = kickoff::showHome,
-                onNext = if (kickoff.difficulty.next != null) kickoff::advanceDifficulty else null,
+                personalBests = personalBests,
+                redZoneChallenge = kickoff.mode == DriveMode.RedZone,
+                onChooseDifficulty = kickoff::showDifficulty,
+                onNext = if (kickoff.canAdvanceDifficulty) kickoff::advanceDifficulty else null,
             )
         }
     }
 }
 
 @Composable
-private fun Drive(difficulty: DriveDifficulty, onHome: () -> Unit, onNext: (() -> Unit)?) {
+private fun Drive(
+    difficulty: DriveDifficulty,
+    personalBests: PersonalBests,
+    redZoneChallenge: Boolean,
+    onChooseDifficulty: () -> Unit,
+    onNext: (() -> Unit)?,
+) {
     val playerRadius = with(LocalDensity.current) { 18.dp.toPx() }
     val pixelsPerDp = LocalDensity.current.density
     val runningSpeed = with(LocalDensity.current) { 275.dp.toPx() }
     val scrollSpeed = with(LocalDensity.current) { 32.dp.toPx() }
     val defenderSpeed = with(LocalDensity.current) { difficulty.defenderSpeedDp.dp.toPx() }
     val viewModel = remember(playerRadius, runningSpeed, defenderSpeed, scrollSpeed) {
-        ArenaViewModel(playerRadius, runningSpeed, defenderSpeed, scrollSpeed, difficulty)
+        ArenaViewModel(
+            playerRadius, runningSpeed, defenderSpeed, scrollSpeed, difficulty, redZoneChallenge, personalBests,
+        )
     }
     val keyboardState = remember { KeyboardState() }
-    val touchState = remember(pixelsPerDp) { TouchState(pixelsPerDp) }
+    val touchSteering = LocalTouchSteering.current
+    val touchState = remember(pixelsPerDp, touchSteering) { TouchState(pixelsPerDp, touchSteering) }
     val activateMove: (RunnerMoveUi) -> Unit = { move ->
         val heading = if (touchState.isDragging || !keyboardState.hasSteeringInput) {
-            touchState.direction()
+            touchState.moveDirection()
         } else keyboardState.direction()
         viewModel.activateMove(move, heading)
     }
@@ -120,12 +143,15 @@ private fun Drive(difficulty: DriveDifficulty, onHome: () -> Unit, onNext: (() -
             onRestart = {
                 keyboardState.clear()
                 touchState.clear()
-                viewModel.restart()
+                viewModel.retry()
             },
             onMove = activateMove,
-            onHome = onHome,
+            onHome = onChooseDifficulty,
             onNextDifficulty = onNext,
-            onArenaSizeChanged = viewModel::resize,
+            onArenaSizeChanged = { bounds ->
+                touchState.clear()
+                viewModel.resize(bounds)
+            },
         )
     }
 }

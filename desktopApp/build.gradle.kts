@@ -1,3 +1,4 @@
+import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 /**
@@ -36,8 +37,46 @@ kotlin {
     }
 }
 
+tasks.withType<Test>().configureEach {
+    systemProperty(
+        "java.util.prefs.PreferencesFactory",
+        "com.stefan.floridaclassic.InMemoryPreferencesFactory",
+    )
+}
+
 compose.desktop {
     application {
         mainClass = "com.stefan.floridaclassic.MainKt"
+
+        nativeDistributions {
+            val storeBuild = providers.gradleProperty("macAppStore").orNull == "true"
+            if (storeBuild) {
+                outputBaseDir.set(layout.buildDirectory.dir("compose/mac-app-store"))
+            }
+
+            targetFormats(TargetFormat.Pkg)
+            packageName = "Ospreys vs Boars"
+            packageVersion = "1.0.0"
+            vendor = "Stefan Bayne"
+            copyright = "Copyright © 2026 Stefan Bayne"
+            modules("java.desktop", "java.prefs", "jdk.unsupported")
+
+            macOS {
+                appStore = storeBuild
+                bundleID = "com.stefan.floridaclassic"
+                appCategory = "public.app-category.sports-games"
+                minimumSystemVersion = "13.0"
+                packageBuildVersion = providers.gradleProperty("macBuildNumber").getOrElse("1")
+                iconFile.set(project.file("packaging/macos/app-icon.icns"))
+
+                if (storeBuild) {
+                    entitlementsFile.set(project.file("packaging/macos/AppStore.entitlements"))
+                    runtimeEntitlementsFile.set(project.file("packaging/macos/Runtime.entitlements"))
+                    signing {
+                        sign.set(true)
+                    }
+                }
+            }
+        }
     }
 }

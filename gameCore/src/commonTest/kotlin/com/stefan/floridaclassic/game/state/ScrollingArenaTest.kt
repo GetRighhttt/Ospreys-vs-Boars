@@ -84,4 +84,26 @@ class ScrollingArenaTest {
         state.update(FieldVector.Zero, 240f, 140f, 1f, scrollSpeed = 32f)
         assertEquals(offset, state.camera.offsetY)
     }
+
+    @Test fun farthestProgressSurvivesARetreatAndResetsForTheNextDrive() {
+        val state = ArenaState(18f, fieldScreens = 1f, yardsBetweenWaves = 100)
+        state.resize(FieldSize(600f, 1000f))
+        state.movePlayerTo(FieldVector(100f, state.camera.worldYAtYardsToGoal(27.5f) + 18f))
+        assertEquals(72, state.farthestYardsGained)
+        state.movePlayerTo(FieldVector(100f, state.camera.worldYAtYardsToGoal(35f) + 18f))
+        state.update(FieldVector.Zero, 0f, 1000f, 2f)
+        assertEquals(RunStatus.Tackled, state.status)
+        assertEquals(72, state.farthestYardsGained)
+
+        state.restart()
+        assertEquals(0, state.farthestYardsGained)
+    }
+
+    @Test fun progressIncludesTheTerminalFrame() {
+        val state = ArenaState(18f, fieldScreens = 1f)
+        state.resize(FieldSize(600f, 1000f))
+        state.movePlayerTo(FieldVector(100f, state.camera.endZoneHeight))
+        assertEquals(RunStatus.Touchdown, state.status)
+        assertEquals(100, state.farthestYardsGained)
+    }
 }

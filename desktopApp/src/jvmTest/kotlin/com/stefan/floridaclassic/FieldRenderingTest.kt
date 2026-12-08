@@ -17,6 +17,7 @@ import androidx.compose.ui.LocalSystemTheme
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.SystemTheme
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerEventType
@@ -27,6 +28,7 @@ import com.stefan.floridaclassic.game.model.FieldSize
 import com.stefan.floridaclassic.game.model.FieldVector
 import com.stefan.floridaclassic.ui.arena.toArenaUiState
 import com.stefan.floridaclassic.ui.arena.Arena
+import com.stefan.floridaclassic.ui.theme.GameColors
 import kotlin.test.assertEquals
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Density
@@ -94,7 +96,7 @@ class FieldRenderingTest {
                 }
             }
             repeat(10) { renderFrame().close() }
-            scene.pressButton("Play")
+            scene.pressButton("Kickoff")
             repeat(4) { renderFrame().close() }
             scene.pressButton("Start drive")
             repeat(10) { renderFrame().close() }
@@ -102,7 +104,7 @@ class FieldRenderingTest {
 
             val neutralFills = buttonFills()
             assertEquals(1, neutralFills.distinct().size)
-            val orange = 0xFFF4811F.toInt()
+            val orange = GameColors.miamiOrange.toArgb()
             assertTrue(neutralFills.first() != orange)
             scene.pressButton("Juke left")
             repeat(35) { renderFrame().close() }
@@ -134,14 +136,14 @@ class FieldRenderingTest {
         fun renderFrame() = scene.render(frame++ * 16_666_667L)
         fun runnerX(image: Image) = Bitmap.makeFromImage(image).use { bitmap ->
             val orangePixels = (547..579).flatMap { y ->
-                (84..290).filter { x -> bitmap.getColor(x, y) == 0xFFF4811F.toInt() }
+                (84..290).filter { x -> bitmap.getColor(x, y) == GameColors.miamiJersey.toArgb() }
             }
             assertTrue(orangePixels.isNotEmpty(), "Expected the orange runner near the start of the field")
             orangePixels.average()
         }
         try {
             repeat(10) { renderFrame().close() }
-            scene.pressButton("Play")
+            scene.pressButton("Kickoff")
             repeat(4) { renderFrame().close() }
             scene.pressButton("Start drive")
             repeat(10) { renderFrame().close() }
@@ -194,7 +196,7 @@ class FieldRenderingTest {
             fun renderFrame() = scene.render(frame++ * 16_666_667L)
             repeat(190) { renderFrame().close() }
             renderFrame().use { save(it, "landscape-kickoff.png") }
-            scene.pressButton("Play")
+            scene.pressButton("Kickoff")
             repeat(4) { renderFrame().close() }
             renderFrame().use { save(it, "landscape-drive-home.png") }
             scene.pressButton("Start drive")
@@ -221,7 +223,7 @@ class FieldRenderingTest {
             fun renderFrame() = scene.render(frame++ * 16_666_667L)
             repeat(190) { renderFrame().close() }
             renderFrame().use { save(it, "portrait-kickoff.png") }
-            for (button in listOf("How to play", "Title screen", "How to play")) {
+            for (button in listOf("How to play", "Home", "How to play")) {
                 scene.pressButton(button)
                 repeat(4) { renderFrame().close() }
             }
@@ -242,7 +244,7 @@ class FieldRenderingTest {
             fun defenderPixels() = renderFrame().use { image ->
                 Bitmap.makeFromImage(image).use { bitmap ->
                     (100..390).flatMap { y -> (30..330).mapNotNull { x ->
-                        if (bitmap.getColor(x, y) == 0xFFFDB913.toInt()) x to y else null
+                        if (bitmap.getColor(x, y) == GameColors.daytonaHelmet.toArgb()) x to y else null
                     } }
                 }
             }
@@ -252,7 +254,7 @@ class FieldRenderingTest {
             assertTrue(startingDefenders.isNotEmpty() && chasingDefenders.isNotEmpty())
             assertTrue(chasingDefenders.map { it.second }.average() > startingDefenders.map { it.second }.average() + 15)
             renderFrame().use { save(it, "portrait-playbook-chase.png") }
-            for (button in listOf("Back", "Next", "Next", "Choose difficulty")) {
+            for (button in listOf("Back", "Next", "Next", "Home", "Kickoff")) {
                 scene.pressButton(button)
                 repeat(4) { renderFrame().close() }
             }
@@ -264,8 +266,8 @@ class FieldRenderingTest {
                     Bitmap.makeFromImage(home).use { first ->
                         Bitmap.makeFromImage(pulsing).use { second ->
                             assertTrue((105..240).any { y -> (215..320).any { x -> first.getColor(x, y) != second.getColor(x, y) } },
-                                "The Rattler should move while difficulty is idle")
-                            val gold = 0xFFFDB913.toInt()
+                                "The Osprey should move while difficulty is idle")
+                            val gold = GameColors.daytonaGold.toArgb()
                             assertTrue((278..298).any { y ->
                                 (195..320).any { x ->
                                     first.getColor(x, y) == gold && second.getColor(x, y) != gold
@@ -285,7 +287,7 @@ class FieldRenderingTest {
             renderFrame().use { hard ->
                 save(hard, "portrait-drive-home-hard.png")
                 Bitmap.makeFromImage(hard).use { bitmap ->
-                    val gold = 0xFFFDB913.toInt()
+                    val gold = GameColors.daytonaGold.toArgb()
                     for (lane in listOf(278..284, 292..298)) {
                         assertTrue(lane.any { y -> (195..320).any { x -> bitmap.getColor(x, y) == gold } },
                             "Hard should preview a defender in each lane")
@@ -303,7 +305,7 @@ class FieldRenderingTest {
                     Bitmap.makeFromImage(before).use { first ->
                         Bitmap.makeFromImage(after).use { second ->
                             val header = 0 until 40
-                            assertTrue(header.any { y -> (10..50).any { x -> first.getColor(x, y) == 0xFFF4811F.toInt() } })
+                            assertTrue(header.any { y -> (10..50).any { x -> first.getColor(x, y) == GameColors.miamiOrange.toArgb() } })
                             assertTrue(header.all { y -> (0 until 360).all { x -> first.getColor(x, y) == second.getColor(x, y) } })
                         }
                     }
@@ -327,7 +329,7 @@ class FieldRenderingTest {
             fun renderFrame() = scene.render(frame++ * 16_666_667L)
             repeat(6) { renderFrame().close() }
             assertEquals(false, darkSystemBarIcons)
-            scene.pressButton("Play")
+            scene.pressButton("Kickoff")
             repeat(4) { renderFrame().close() }
             scene.pressButton("Hard")
 
@@ -362,7 +364,7 @@ class FieldRenderingTest {
             var frame = 0
             fun renderFrame() = scene.render(frame++ * 16_666_667L)
             repeat(6) { renderFrame().close() }
-            scene.pressButton("Play")
+            scene.pressButton("Kickoff")
             repeat(6) { renderFrame().close() }
 
             val scrollBy = scene.nodes().firstNotNullOf {
@@ -376,6 +378,8 @@ class FieldRenderingTest {
             scene.pressButton("Hard")
             repeat(12) { renderFrame().close() }
             assertEquals(true, scene.findButton("Hard").config[SemanticsProperties.Selected])
+            assertTrue(scrollBy(0f, 900f))
+            repeat(45) { renderFrame().close() }
             assertTrue(scene.findButton("Start drive").boundsInRoot.height >= 48f)
             renderFrame().use { save(it, "portrait-drive-home-large-text.png") }
         } finally {
@@ -385,7 +389,7 @@ class FieldRenderingTest {
 
     @Test
     fun eachDifficultyStartsTheSelectedDriveAndKeepsItOnRetry() {
-        for (difficulty in listOf("Easy", "Medium", "Hard")) {
+        for ((difficulty, defenders) in listOf("Easy" to 2, "Medium" to 3, "Hard" to 4)) {
             val scene = ImageComposeScene(width = 360, height = 720) { App() }
             try {
                 var frame = 0
@@ -394,11 +398,11 @@ class FieldRenderingTest {
                     val labels = scene.nodes().flatMap { node ->
                         node.config.getOrNull(SemanticsProperties.Text).orEmpty().asSequence()
                     }.map { it.text }.toSet()
-                    assertTrue(difficulty in labels && "2 DEFENDERS" in labels)
+                    assertTrue(difficulty in labels && "$defenders DEFENDERS" in labels)
                 }
 
                 repeat(6) { renderFrame().close() }
-                scene.pressButton("Play")
+                scene.pressButton("Kickoff")
                 repeat(4) { renderFrame().close() }
                 scene.pressButton(difficulty)
                 repeat(4) { renderFrame().close() }
@@ -419,6 +423,42 @@ class FieldRenderingTest {
             } finally {
                 scene.close()
             }
+        }
+    }
+
+    @Test
+    fun redZoneOpensTheDifficultyPickerBeforeStartingTheChallenge() {
+        val scene = ImageComposeScene(width = 390, height = 800) { App() }
+        try {
+            var frame = 0L
+            fun renderFrames(count: Int) = repeat(count) {
+                scene.render(frame++ * 16_666_667L).close()
+            }
+            fun hasText(text: String) = scene.nodes().any { node ->
+                node.config.getOrNull(SemanticsProperties.Text)?.any { it.text == text } == true
+            }
+
+            renderFrames(5)
+            val kickoff = scene.findButton("Kickoff").boundsInRoot
+            val redZone = scene.findButton("Redzone").boundsInRoot
+            assertEquals(kickoff.top, redZone.top)
+            assertTrue(kickoff.right < redZone.left)
+            scene.pressButton("Redzone")
+            renderFrames(5)
+            scene.pressButton("Hard")
+            renderFrames(5)
+            assertEquals(true, scene.findButton("Hard").config[SemanticsProperties.Selected])
+            scene.pressButton("Start challenge")
+            renderFrames(120)
+            assertTrue(hasText("Hard"))
+            assertTrue(hasText("Attempt 1 of 3"))
+            assertTrue(hasText("Steer or use a move to start"))
+            assertTrue(hasText("5 DEFENDERS"))
+            assertTrue(scene.nodes().any { node ->
+                node.config.getOrNull(SemanticsProperties.ContentDescription)?.contains("20 yards to goal") == true
+            })
+        } finally {
+            scene.close()
         }
     }
 
@@ -457,7 +497,7 @@ class FieldRenderingTest {
                         val left = (center.x.toInt() - 20).coerceAtLeast(0)
                         val top = (center.y.toInt() - 20).coerceAtLeast(0)
                         assertTrue((top..top + 40).any { y -> (left..left + 40).any { x ->
-                            bitmap.getColor(x, y) == 0xFFFDB913.toInt()
+                            bitmap.getColor(x, y) == GameColors.daytonaHelmet.toArgb()
                         } }, "Expected a gold helmet around $center")
                     }
                 }
@@ -502,10 +542,10 @@ class FieldRenderingTest {
         }
         try {
             val image = scene.render(0)
-            save(image, "rattlers-end-zone.png")
+            save(image, "ospreys-end-zone.png")
             val bitmap = Bitmap.makeFromImage(image)
             try {
-                assertTrue((5..40).any { y -> bitmap.getColor(444, y) == 0xFFFDB913.toInt() })
+                assertTrue((5..40).any { y -> bitmap.getColor(444, y) == GameColors.daytonaGold.toArgb() })
                 assertTrue((45..70).any { y -> (410..550).any { x -> bitmap.getColor(x, y) == 0xFF07160D.toInt() } })
                 assertEquals(0xFFFBF0D7.toInt(), bitmap.getColor(480, 77))
             } finally { bitmap.close(); image.close() }

@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import com.stefan.floridaclassic.data.records.PersonalBests
 import com.stefan.floridaclassic.game.model.FieldSize
 import com.stefan.floridaclassic.game.model.DriveDifficulty
 import com.stefan.floridaclassic.game.model.FieldVector
@@ -31,8 +32,10 @@ internal class ArenaViewModel(
     private val defenderSpeed: Float,
     private val scrollSpeed: Float,
     private val difficulty: DriveDifficulty,
+    private val redZoneChallenge: Boolean = false,
+    private val personalBests: PersonalBests? = null,
 ) {
-    private val arena = ArenaState(
+    private val arena = if (redZoneChallenge) ArenaState.redZone(playerRadius, difficulty) else ArenaState(
         playerRadius,
         fieldScreens = 4f,
         extraEndZoneYards = 5f,
@@ -40,10 +43,14 @@ internal class ArenaViewModel(
         defendersPerWave = difficulty.defendersPerWave,
         yardsBetweenWaves = difficulty.yardsBetweenWaves,
         singleDefenderSidelines = difficulty.singleDefenderSidelines,
-        startingDefenders = DriveDifficulty.STARTING_DEFENDERS,
+        startingDefenders = difficulty.kickoffDefenders,
     )
 
-    var uiState by mutableStateOf(arena.toArenaUiState(difficultyLabel = difficulty.difficultyLabelResource))
+    private var redZoneAttempt = 1
+
+    var uiState by mutableStateOf(
+        arena.toArenaUiState(difficultyLabel = difficulty.difficultyLabelResource, redZone = redZoneState()),
+    )
         private set
 
     fun resize(bounds: Size) {
@@ -55,7 +62,14 @@ internal class ArenaViewModel(
         if (arena.tryMove(move.toDomain(), FieldVector(steering.x, steering.y))) publishFrame(lastUsedMove = move)
     }
 
-    fun restart() {
+    fun retry() {
+        if (redZoneChallenge) {
+            redZoneAttempt = when (arena.status) {
+                RunStatus.Running -> return
+                RunStatus.Touchdown -> 1
+                RunStatus.Tackled -> if (redZoneAttempt < RED_ZONE_ATTEMPTS) redZoneAttempt + 1 else 1
+            }
+        }
         arena.restart()
         publishFrame(lastUsedMove = null)
     }
@@ -66,7 +80,24 @@ internal class ArenaViewModel(
     }
 
     private fun publishFrame(lastUsedMove: RunnerMoveUi? = uiState.lastUsedMove) {
-        uiState = arena.toArenaUiState(lastUsedMove, difficultyLabel = difficulty.difficultyLabelResource)
+        val newPersonalBest = when {
+            arena.status == RunStatus.Running -> null
+            uiState.outcome != null -> uiState.newPersonalBest
+            !redZoneChallenge && personalBests?.recordResult(
+                difficulty, arena.farthestYardsGained, touchdown = arena.status == RunStatus.Touchdown,
+            ) == true -> arena.farthestYardsGained
+            else -> null
+        }
+        uiState = arena.toArenaUiState(
+            lastUsedMove, difficulty.difficultyLabelResource, newPersonalBest, redZoneState(),
+        )
+    }
+
+    private fun redZoneState(): RedZoneUiState? =
+        if (redZoneChallenge) RedZoneUiState(redZoneAttempt, RED_ZONE_ATTEMPTS, arena.redZoneReady) else null
+
+    private companion object {
+        const val RED_ZONE_ATTEMPTS = 3
     }
 }
 
@@ -74,6 +105,8 @@ internal class ArenaViewModel(
 fun ArenaState.toArenaUiState(
     lastUsedMove: RunnerMoveUi? = null,
     difficultyLabel: StringResource? = null,
+    newPersonalBest: Int? = null,
+    redZone: RedZoneUiState? = null,
 ): ArenaUiState = ArenaUiState(
     player = player?.toPlayerUi(),
     defenders = defenders.map { it.toPlayerUi() },
@@ -96,6 +129,8 @@ fun ArenaState.toArenaUiState(
     },
     lastUsedMove = lastUsedMove,
     difficultyLabel = difficultyLabel,
+    newPersonalBest = newPersonalBest,
+    redZone = redZone,
 )
 
 private fun Player.toPlayerUi() = ArenaUiState.PlayerUi(Offset(position.x, position.y), radius)

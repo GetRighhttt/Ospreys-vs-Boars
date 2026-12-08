@@ -17,7 +17,7 @@ import javax.imageio.ImageIO
  *
  * The initial window is 960 by 640 density-independent pixels. Closing it
  * exits the Compose application. The window icon loads once from JVM resources,
- * using the same rattler artwork as the mobile launchers.
+ * using the same osprey artwork as the mobile launchers.
  *
  * @author Stefan Bayne
  * @since 2026-11-27

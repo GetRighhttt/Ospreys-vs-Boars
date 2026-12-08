@@ -1,25 +1,31 @@
-# Florida Klassic
+# Ospreys vs Boars
 
-Florida Klassic is a football game for Android, iOS, and desktop. Take the
-FAMU runner 100 yards, use jukes and spins to get past Bethune-Cookman, and
-reach the end zone. Easy, Medium, and Hard change how quickly defenders chase
-and how often more join the play.
+Ospreys vs Boars is a football game for Android, iOS, and desktop. Use jukes
+and spins to get the Miami Ospreys past the Daytona Boars. Both teams are
+fictional. Choose a mode on Home, then pick Easy, Medium, or Hard.
+
+- **Kickoff** is the 100-yard drive. Higher difficulties bring faster defenders
+  and more pressure from later waves. Your best yardage and touchdown count
+  are saved on the device for each difficulty.
+- **Redzone** starts at Daytona's 20-yard line. Score in three attempts against
+  three, four, or five defenders. Higher difficulties also increase chase speed.
 
 ## Gameplay preview
 
 <p>
-  <img src="docs/media/iphone-kickoff-title.png" width="225" alt="Florida Klassic title screen with Play and How to play">
-  <img src="docs/media/iphone-drive-home-dark.png" width="225" alt="Difficulty picker in dark mode with Easy selected">
-  <img src="docs/media/iphone-drive-spin.png" width="225" alt="FAMU runner using Spin above the move controls">
+  <img src="docs/media/iphone-kickoff-title.png" width="225" alt="Ospreys vs Boars stadium tunnel and wordmark">
+  <img src="docs/media/iphone-drive-home-dark.png" width="225" alt="Miami vs Daytona difficulty picker with Easy selected">
+  <img src="docs/media/iphone-gameplay.png" width="225" alt="Miami runner facing two Daytona defenders with Juke and Spin controls">
 </p>
 
-Captured on an iPhone 17 Pro. [Light mode](docs/media/iphone-drive-home-light.png) · [Gameplay video](docs/media/bcu-defender-drive.mp4?raw=true)
+Captured on an iPhone 17 Pro.
 
 ## Controls
 
-- Drag and hold with a finger or mouse to steer. Drag farther for more speed.
-  Move back to where you started the drag or release to stop. A quick touch
-  flick adds a short glide.
+- On iPhone, iPad, and Android, steer with the bubble on the left and tap Juke or Spin on
+  the right. Push the bubble farther for more speed and lift your thumb to stop.
+- On desktop, drag and hold with a mouse to steer. Drag farther for more speed.
+  Move back to where you started the drag or release to stop.
 - Steer with WASD or the arrow keys. Press Q or E to juke and Space to spin.
 
 ## Run locally
