@@ -71,7 +71,7 @@ class RunnerMovesTest {
         assertEquals(RunStatus.Running, arena.status)
         idle(arena, 0.32f)
 
-        val expected = 500f + 3f * arena.camera.playingHeight / 100f + 96f
+        val expected = 500f + 3f * arena.camera.playingHeight / 100f + 80f
         assertEquals(expected, arena.defenders.first().position.x, absoluteTolerance = 0.002f)
     }
 

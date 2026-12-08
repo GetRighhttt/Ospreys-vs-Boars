@@ -95,8 +95,8 @@ assigned push distance. A glancing collision transfers less. That fraction
 is a game tuning value. Each defender can be pushed once per chain.
 
 The first defender slides for 320 ms. Defenders reached by a transfer slide
-for 260 ms. A direct hit adds 600 dp/s at the start of the slide, about 10 dp per
-frame at 60 Hz. The extra speed eases to zero, adding 96 dp over the glide on an
+for 260 ms. A direct hit adds 500 dp/s at the start of the slide, about 8 dp per
+frame at 60 Hz. The extra speed eases to zero, adding 80 dp over the glide on an
 open field. The engine uses elapsed time so the same hit travels the same
 distance at different refresh rates. Each
 defender then stumbles in place for 55 ms before returning to the chase. The

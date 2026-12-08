@@ -434,8 +434,8 @@ class ArenaState(
         if (touching.size == 1 && firstDirection == null) return false
 
         val distance = strike.pushYards * camera.playingHeight / 100f
-        // 600 dp/s starts close to 10 dp per frame at 60 Hz. The glide eases from there.
-        val extraInitialSpeed = 600f * playerRadius / 18f
+        // The impact adds 80 dp over the 320 ms glide before any wall clamp.
+        val extraInitialSpeed = 500f * playerRadius / 18f
         for (index in touching) {
             val offset = defenders[index].position - runner.position
             val direction = if (touching.size > 1) offset.unitDirectionOrNull() ?: runnerFacing
