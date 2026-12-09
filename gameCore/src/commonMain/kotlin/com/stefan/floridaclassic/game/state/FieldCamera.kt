@@ -15,7 +15,7 @@ import com.stefan.floridaclassic.game.model.FieldSize
 class FieldCamera(
     private val fieldScreens: Float = 3f,
     private val extraEndZoneYards: Float = 0f,
-    private val startAtFarEnd: Boolean = false,
+    private val startingYardsToGoal: Float? = null,
 ) {
     var viewport = FieldSize.Zero
         private set
@@ -24,7 +24,8 @@ class FieldCamera(
     private val baseEndZoneHeight: Float get() = viewport.height * 0.12f
     val fieldSize: FieldSize get() = FieldSize(viewport.width, viewport.height * fieldScreens + 2f * extraEndZoneHeight)
     val maxOffset: Float get() = fieldSize.height - viewport.height
-    val playingHeight: Float get() = viewport.height * fieldScreens - 2f * baseEndZoneHeight
+    val playingHeight: Float get() = playingHeightFor(fieldScreens)
+    internal fun playingHeightFor(screens: Float): Float = viewport.height * screens - 2f * baseEndZoneHeight
     private val extraEndZoneHeight: Float get() = playingHeight * extraEndZoneYards / 100f
     val endZoneHeight: Float get() = baseEndZoneHeight + extraEndZoneHeight
 
@@ -37,13 +38,9 @@ class FieldCamera(
      * 1600-pixel range. The initial measurement uses the starting end.
      */
     fun resize(bounds: FieldSize) {
-        val fraction = when {
-            maxOffset > 0f -> offsetY / maxOffset
-            startAtFarEnd -> 0f
-            else -> 1f
-        }
+        val fraction = if (maxOffset > 0f) offsetY / maxOffset else null
         viewport = bounds
-        offsetY = maxOffset * fraction
+        offsetY = fraction?.let { maxOffset * it } ?: startingOffset
     }
 
     /**
@@ -67,9 +64,20 @@ class FieldCamera(
         return ((leadingEdge - endZoneHeight) / playingHeight).coerceIn(0f, 1f) * 100f
     }
 
-    fun reset() {
-        offsetY = if (startAtFarEnd) 0f else maxOffset
+    private val startingOffset: Float
+        get() = startingYardsToGoal?.let {
+            (worldYAtYardsToGoal(it) - viewport.height * 0.8f).coerceIn(0f, maxOffset)
+        } ?: maxOffset
+
+    /** Reveal more turf as the runner advances without scrolling backward on a retreat. */
+    internal fun follow(leadingEdge: Float) {
+        offsetY = minOf(offsetY, (leadingEdge - viewport.height * 0.6f).coerceAtLeast(0f))
     }
+
+    fun reset() {
+        offsetY = startingOffset
+    }
+
     /**
      * A world point at y = 1400 appears at screen y = 200 when offsetY is 1200.
      */

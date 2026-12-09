@@ -2,6 +2,12 @@ package com.stefan.floridaclassic.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
+/**
+ * Defines colors shared by the field, uniforms, and game screens.
+ *
+ * @author Stefan Bayne
+ * @since 2026-12-05
+ */
 object GameColors {
     val miamiOrange = Color(0xFFF4811F)
     val miamiGreen = Color(0xFF008344)

@@ -24,7 +24,6 @@ import com.stefan.floridaclassic.resources.Res
 import com.stefan.floridaclassic.resources.music
 import com.stefan.floridaclassic.ui.theme.GameColors
 import com.stefan.floridaclassic.ui.theme.GameTypography
-import com.stefan.floridaclassic.ui.theme.LocalGameColors
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -34,24 +33,17 @@ import org.jetbrains.compose.resources.stringResource
  * @since 2026-12-05
  */
 @Composable
-internal fun GameMusicToggle(modifier: Modifier = Modifier, darkSurface: Boolean = true) {
+internal fun GameMusicToggle(modifier: Modifier = Modifier) {
     val music = LocalGameMusic.current ?: return
-    val colors = LocalGameColors.current
     val enabled = music.enabled
-    val ink = if (darkSurface) GameColors.cream else colors.text
-    val outline = if (darkSurface) GameColors.rail else colors.outline
-    val track = if (enabled) {
-        if (darkSurface) GameColors.miamiOrange else colors.selection
-    } else {
-        if (darkSurface) GameColors.rail else colors.secondaryText
-    }
-    val thumb = if (enabled && (darkSurface || colors.isDark)) GameColors.background else GameColors.cream
+    val track = if (enabled) GameColors.miamiOrange else GameColors.rail
+    val thumb = if (enabled) GameColors.background else GameColors.cream
     val shape = RoundedCornerShape(10.dp)
 
     Row(
         modifier = modifier.heightIn(min = 48.dp).clip(shape)
-            .background(if (darkSurface) GameColors.background else colors.surface)
-            .border(1.dp, outline, shape)
+            .background(GameColors.background)
+            .border(1.dp, GameColors.rail, shape)
             .toggleable(value = enabled, role = Role.Switch, onValueChange = music::setMusicEnabled)
             .padding(horizontal = 9.dp, vertical = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -59,7 +51,7 @@ internal fun GameMusicToggle(modifier: Modifier = Modifier, darkSurface: Boolean
     ) {
         BasicText(
             stringResource(Res.string.music),
-            style = GameTypography.action.copy(color = ink, fontSize = 12.sp),
+            style = GameTypography.action.copy(color = GameColors.cream, fontSize = 12.sp),
         )
         Canvas(Modifier.size(22.dp, 14.dp)) {
             val radius = size.height / 2f

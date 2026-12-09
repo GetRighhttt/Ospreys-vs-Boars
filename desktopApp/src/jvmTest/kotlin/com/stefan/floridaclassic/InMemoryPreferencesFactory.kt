@@ -3,7 +3,12 @@ package com.stefan.floridaclassic
 import java.util.prefs.AbstractPreferences
 import java.util.prefs.PreferencesFactory
 
-/** Keeps rendering tests that finish a drive isolated from the desktop game's records. */
+/**
+ * Keeps a rendering test's completed drives out of the player's saved records.
+ *
+ * @author Stefan Bayne
+ * @since 2026-12-08
+ */
 class InMemoryPreferencesFactory : PreferencesFactory {
     private val user = Node(null, "")
     private val system = Node(null, "")

@@ -12,7 +12,8 @@ import androidx.compose.ui.platform.LocalWindowInfo
 
 /**
  * Keeps the soundtrack preference and player alive while the game changes screens.
- * The platform owns playback and saves the player's choice across launches.
+ * The platform owns playback and saves the player's choice across launches. The main speaker
+ * control can pause playback without changing the music preference.
  *
  * @author Stefan Bayne
  * @since 2026-12-05
@@ -34,9 +35,9 @@ internal interface MusicOutput {
     fun close()
 }
 
-internal const val SOUNDTRACK_PATH = "files/stadium_cadence.wav"
+internal const val SOUNDTRACK_PATH = "files/the_north_stand.wav"
 internal const val MUSIC_ENABLED_KEY = "music_enabled"
-internal const val MUSIC_VOLUME = 0.32f
+internal const val MUSIC_VOLUME = 0.26f
 
 internal val LocalGameMusic = staticCompositionLocalOf<GameMusicState?> { null }
 
@@ -44,10 +45,10 @@ internal val LocalGameMusic = staticCompositionLocalOf<GameMusicState?> { null }
 internal expect fun rememberMusicOutput(): MusicOutput
 
 @Composable
-internal fun rememberGameMusic(): GameMusicState {
+internal fun rememberGameMusic(audioEnabled: Boolean): GameMusicState {
     val output = rememberMusicOutput()
     val state = remember(output) { GameMusicState(output.readEnabled(), output::saveEnabled) }
-    val playing = state.enabled && LocalWindowInfo.current.isWindowFocused
+    val playing = audioEnabled && state.enabled && LocalWindowInfo.current.isWindowFocused
     LaunchedEffect(output, playing) {
         output.setPlaying(playing)
     }

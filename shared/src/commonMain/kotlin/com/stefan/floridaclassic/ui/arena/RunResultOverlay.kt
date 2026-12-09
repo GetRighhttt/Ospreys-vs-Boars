@@ -33,6 +33,8 @@ import com.stefan.floridaclassic.ui.theme.GameTypography
 import com.stefan.floridaclassic.ui.theme.LocalGameColors
 import com.stefan.floridaclassic.resources.Res
 import com.stefan.floridaclassic.resources.choose_difficulty
+import com.stefan.floridaclassic.resources.drive_result_placement
+import com.stefan.floridaclassic.resources.drive_result_stats
 import com.stefan.floridaclassic.resources.next_difficulty
 import com.stefan.floridaclassic.resources.play_again
 import com.stefan.floridaclassic.resources.red_zone_attempt
@@ -49,6 +51,7 @@ import com.stefan.floridaclassic.resources.result_touchdown
 import com.stefan.floridaclassic.resources.result_yards_short
 import com.stefan.floridaclassic.resources.try_again
 import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -67,6 +70,8 @@ fun RunResultOverlay(
     onNextDifficulty: (() -> Unit)? = null,
     newPersonalBest: Int? = null,
     redZone: RedZoneUiState? = null,
+    result: DriveResultUi? = null,
+    difficultyLabel: StringResource? = null,
 ) {
     val colors = LocalGameColors.current
     val scored = status == Outcome.Touchdown
@@ -117,6 +122,14 @@ fun RunResultOverlay(
                     style = TextStyle(color = colors.text, fontSize = 14.sp, fontWeight = FontWeight.Bold),
                 )
             }
+            if (result != null) {
+                val stats = stringResource(Res.string.drive_result_stats, result.yards, result.tenths / 10, result.tenths % 10)
+                val placement = result.placement?.let { stringResource(Res.string.drive_result_placement, it) }
+                BasicText(
+                    placement?.let { "$it · $stats" } ?: stats,
+                    style = GameTypography.action.copy(color = colors.text),
+                )
+            }
             Box(
                 modifier = Modifier.fillMaxWidth().padding(top = 6.dp)
                     .clip(RoundedCornerShape(14.dp)).background(teamColor)
@@ -134,6 +147,9 @@ fun RunResultOverlay(
                     stringResource(action),
                     style = GameTypography.action.copy(color = GameColors.cream),
                 )
+            }
+            if (result != null && difficultyLabel != null && (redZone == null || challengeComplete)) {
+                ShareDriveResult(status, result, difficultyLabel, redZone)
             }
             if (onHome != null) {
                 Box(

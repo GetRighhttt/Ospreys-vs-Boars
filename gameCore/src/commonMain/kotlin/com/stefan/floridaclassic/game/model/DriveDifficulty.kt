@@ -1,20 +1,38 @@
 package com.stefan.floridaclassic.game.model
 
 /**
- * Tunes the defense without changing the field, runner, or move timing.
- * Speeds use dp per second so each platform can apply its display density.
+ * Tunes Kickoff rushes and the starting formation in Redzone.
+ * Speeds use dp per second. The cut ratio sets the lateral speed limit relative to the rush speed.
+ *
+ * @author Stefan Bayne
+ * @since 2026-12-05
  */
 enum class DriveDifficulty(
     val defenderSpeedDp: Float,
     val yardsBetweenWaves: Int,
     val defendersPerWave: Int,
     val kickoffDefenders: Int,
-    val redZoneDefenders: Int,
+    val redZoneTiers: Int,
+    val redZoneStartingYards: Int,
+    val defenderCutSpeedRatio: Float,
     val singleDefenderSidelines: Boolean = false,
 ) {
-    Easy(150f, 20, 1, kickoffDefenders = 2, redZoneDefenders = 3),
-    Medium(170f, 15, 1, kickoffDefenders = 3, redZoneDefenders = 4, singleDefenderSidelines = true),
-    Hard(195f, 10, 2, kickoffDefenders = 4, redZoneDefenders = 5);
+    Easy(
+        225f, 5, 2, kickoffDefenders = 4, redZoneTiers = 2, redZoneStartingYards = 20,
+        defenderCutSpeedRatio = 0.32f,
+    ),
+    Medium(
+        250f, 5, 2, kickoffDefenders = 4, redZoneTiers = 3, redZoneStartingYards = 25,
+        defenderCutSpeedRatio = 0.68f, singleDefenderSidelines = true,
+    ),
+    Hard(
+        270f, 4, 2, kickoffDefenders = 4, redZoneTiers = 4, redZoneStartingYards = 30,
+        defenderCutSpeedRatio = 0.78f,
+    ),
+    Extreme(
+        290f, 4, 2, kickoffDefenders = 4, redZoneTiers = 5, redZoneStartingYards = 35,
+        defenderCutSpeedRatio = 1.20f,
+    );
 
     val next: DriveDifficulty? get() = entries.getOrNull(ordinal + 1)
 }

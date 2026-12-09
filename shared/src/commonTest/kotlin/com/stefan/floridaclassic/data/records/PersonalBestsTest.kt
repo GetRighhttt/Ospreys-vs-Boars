@@ -6,6 +6,13 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
+/**
+ * Checks that each difficulty saves its farthest Kickoff drive and counts touchdowns even when the
+ * yardage record is tied.
+ *
+ * @author Stefan Bayne
+ * @since 2026-12-08
+ */
 class PersonalBestsTest {
     @Test
     fun keepsTheFarthestDriveForEachDifficultyAcrossReloads() {

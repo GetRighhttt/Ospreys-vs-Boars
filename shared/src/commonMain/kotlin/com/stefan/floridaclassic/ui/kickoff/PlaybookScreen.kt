@@ -42,6 +42,7 @@ import kotlin.math.atan2
 import kotlin.math.sin
 import com.stefan.floridaclassic.resources.Res
 import com.stefan.floridaclassic.resources.back
+import com.stefan.floridaclassic.resources.close
 import com.stefan.floridaclassic.resources.next
 import com.stefan.floridaclassic.resources.playbook_defense
 import com.stefan.floridaclassic.resources.playbook_defense_instructions
@@ -56,20 +57,24 @@ import com.stefan.floridaclassic.resources.skip_intro
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
+/**
+ * Shows the movement, defense, and scoring lessons. Back returns to the previous lesson or exits to
+ * the screen that opened the playbook.
+ *
+ * @author Stefan Bayne
+ * @since 2026-12-05
+ */
 private enum class PlaybookPage(val title: StringResource) {
     Runner(Res.string.playbook_runner),
     Defense(Res.string.playbook_defense),
     Goal(Res.string.playbook_goal),
 }
 
-/**
- * Takes over the screen while the player reads the controls. Back returns to
- * the previous lesson or the screen that opened the playbook.
- */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 internal fun PlaybookScreen(
     useKeyboardHints: Boolean,
+    firstLaunch: Boolean,
     returnLabel: StringResource,
     onExit: () -> Unit,
 ) {
@@ -94,7 +99,7 @@ internal fun PlaybookScreen(
                     stringResource(Res.string.playbook_progress, index + 1, pages.size),
                     style = TextStyle(color = GameColors.cream, fontSize = 13.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp),
                 )
-                KickoffButton(stringResource(Res.string.skip_intro), onExit, primary = false)
+                KickoffButton(stringResource(if (firstLaunch) Res.string.skip_intro else Res.string.close), onExit, primary = false)
             }
             Row(Modifier.fillMaxWidth().height(4.dp).background(GameColors.rail)) {
                 repeat(pages.size) { step ->
@@ -117,9 +122,12 @@ internal fun PlaybookScreen(
                 Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                KickoffButton(stringResource(if (index == 0) returnLabel else Res.string.back), goBack, primary = false)
+                if (index > 0 || !firstLaunch) {
+                    KickoffButton(stringResource(if (index == 0) returnLabel else Res.string.back), goBack, primary = false)
+                }
+                val nextLabel = if (page == PlaybookPage.Goal) returnLabel else Res.string.next
                 KickoffButton(
-                    stringResource(if (page == PlaybookPage.Goal) returnLabel else Res.string.next),
+                    stringResource(nextLabel),
                     { if (page == PlaybookPage.Goal) onExit() else index++ },
                     Modifier.weight(1f),
                 )
@@ -219,10 +227,10 @@ private fun PlayDiagram(page: PlaybookPage, modifier: Modifier) {
             for ((index, lane) in listOf(0.24f, 0.79f).withIndex()) {
                 val approach = lerp(
                     Offset(size.width * lane, size.height * 0.32f),
-                    Offset(size.width * (if (index == 0) 0.46f else 0.69f), size.height * (if (index == 0) 0.61f else 0.44f)),
+                    Offset(size.width * lane, size.height * (if (index == 0) 0.61f else 0.44f)),
                     fraction,
                 )
-                drawDefender(PlayerUi(approach, radius), runner, stride = if (index == 0) stride else -stride)
+                drawDefender(PlayerUi(approach, radius), stride = if (index == 0) stride else -stride)
             }
         }
     }

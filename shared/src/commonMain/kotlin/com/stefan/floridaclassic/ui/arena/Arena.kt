@@ -19,7 +19,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -29,6 +32,8 @@ import com.stefan.floridaclassic.ui.arena.ArenaUiState.Outcome
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -44,12 +49,12 @@ import com.stefan.floridaclassic.game.rendering.drawDefender
 import com.stefan.floridaclassic.game.rendering.drawFootballField
 import com.stefan.floridaclassic.game.rendering.drawPlayer
 import com.stefan.floridaclassic.ui.theme.GameColors
+import com.stefan.floridaclassic.ui.sound.LocalGameSounds
 import com.stefan.floridaclassic.resources.field_completed
 import com.stefan.floridaclassic.resources.field_description
 import com.stefan.floridaclassic.resources.field_joystick
 import com.stefan.floridaclassic.resources.field_steering
 import com.stefan.floridaclassic.resources.field_stopped
-import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import com.stefan.floridaclassic.game.rendering.footballFieldLettering
 
@@ -91,14 +96,26 @@ fun Arena(
             )
         }
     }
+    val sounds = LocalGameSounds.current
+    var scoreboardVisible by remember { mutableStateOf(false) }
+    LaunchedEffect(scoreboardVisible) {
+        if (scoreboardVisible) sounds?.playScoreboardWhistle()
+    }
     val scoreboard = @Composable {
-        DriveStrip(state.yardsToGoal, state.defenders.size, state.difficultyLabel, state.redZone)
+        DriveStrip(
+            state.yardsToGoal,
+            state.difficultyLabel,
+            state.redZone,
+            modifier = Modifier.onGloballyPositioned { coordinates ->
+                if (!coordinates.boundsInWindow().isEmpty) scoreboardVisible = true
+            },
+        )
     }
     BoxWithConstraints(
         modifier.fillMaxSize()
             .background(GameColors.background)
             .safeDrawingPadding()
-            .padding(horizontal = 12.dp, vertical = 4.dp),
+            .padding(horizontal = 6.dp, vertical = 4.dp),
     ) {
         val useSideControls = maxWidth > maxHeight && maxWidth >= 550.dp &&
             (hasSteeringBubble || maxHeight < 500.dp)
@@ -159,9 +176,7 @@ private fun ArenaField(
         Outcome.Touchdown -> Res.string.field_completed
         null -> if (hasSteeringBubble) Res.string.field_joystick else Res.string.field_steering
     })
-    val fieldDescription = pluralStringResource(
-        Res.plurals.field_description, state.defenders.size, state.defenders.size, fieldStatus,
-    )
+    val fieldDescription = stringResource(Res.string.field_description, fieldStatus)
     val tackle = remember(state.outcome) { Animatable(0f) }
     LaunchedEffect(state.outcome) {
         if (state.outcome == Outcome.Tackled) tackle.playTackleImpact()
@@ -185,8 +200,9 @@ private fun ArenaField(
                 state.defenders.forEachIndexed { index, defender ->
                     drawDefender(
                         defender,
-                        state.player?.position,
+                        target = state.player?.position,
                         knockback = state.defenderKnockbacks[index],
+                        rushesDownfield = state.defendersRushDownfield,
                     )
                 }
                 state.player?.let { player ->
@@ -208,7 +224,7 @@ private fun ArenaField(
             ) {
                 RunResultOverlay(
                     outcome, state.yardsToGoal, onRestart, onHome, onNextDifficulty,
-                    state.newPersonalBest, state.redZone,
+                    state.newPersonalBest, state.redZone, state.result, state.difficultyLabel,
                 )
             }
         }

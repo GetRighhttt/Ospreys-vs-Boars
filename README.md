@@ -2,13 +2,14 @@
 
 Ospreys vs Boars is a football game for Android, iOS, and desktop. Use jukes
 and spins to get the Miami Ospreys past the Daytona Boars. Both teams are
-fictional. Choose a mode on Home, then pick Easy, Medium, or Hard.
+fictional. Choose a mode on Home, then pick Easy, Medium, Hard, or Extreme.
 
-- **Kickoff** is the 100-yard drive. Higher difficulties bring faster defenders
-  and more pressure from later waves. Your best yardage and touchdown count
+- **Kickoff** is the 100-yard drive. Higher difficulties bring faster, more
+  frequent rushes from upfield. Your best yardage and touchdown count
   are saved on the device for each difficulty.
-- **Redzone** starts at Daytona's 20-yard line. Score in three attempts against
-  three, four, or five defenders. Higher difficulties also increase chase speed.
+- **Redzone** gives you three attempts to score. Easy, Medium, Hard, and
+  Extreme start 20, 25, 30, and 35 yards out with two, three, four, and five
+  defensive tiers, respectively.
 
 ## Gameplay preview
 

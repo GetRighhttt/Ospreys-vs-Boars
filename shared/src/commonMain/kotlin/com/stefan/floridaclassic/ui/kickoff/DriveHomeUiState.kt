@@ -1,6 +1,7 @@
 package com.stefan.floridaclassic.ui.kickoff
 
 import com.stefan.floridaclassic.game.model.DriveDifficulty
+import com.stefan.floridaclassic.ui.arena.DrivePlacementUi
 import org.jetbrains.compose.resources.StringResource
 
 /**
@@ -13,6 +14,7 @@ internal data class DriveHomeUiState(
     val options: List<DriveDifficultyUi>,
     val selected: DriveDifficultyUi,
     val redZoneChallenge: Boolean,
+    val placements: List<DrivePlacementUi>,
 )
 
 internal data class DriveDifficultyUi(
@@ -20,9 +22,9 @@ internal data class DriveDifficultyUi(
     val label: StringResource,
     val yardsBetweenWaves: Int,
     val pressure: Int,
-    val defendersPerWave: Int,
     val kickoffDefenders: Int,
-    val redZoneDefenders: Int,
+    val redZoneTiers: Int,
+    val redZoneStartingYards: Int,
     val rushDurationMillis: Int,
     val record: Record? = null,
 ) {

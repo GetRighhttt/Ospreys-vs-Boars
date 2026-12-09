@@ -21,14 +21,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.stefan.floridaclassic.resources.Res
 import com.stefan.floridaclassic.resources.app_name
-import com.stefan.floridaclassic.resources.defenders_on_field
 import com.stefan.floridaclassic.resources.red_zone_attempt
 import com.stefan.floridaclassic.resources.red_zone_ready
 import com.stefan.floridaclassic.resources.team_daytona
 import com.stefan.floridaclassic.resources.team_miami
 import com.stefan.floridaclassic.resources.yards_remaining_description
 import com.stefan.floridaclassic.resources.yards_remaining_label
-import com.stefan.floridaclassic.ui.music.GameMusicToggle
+import com.stefan.floridaclassic.ui.GameControls
+import com.stefan.floridaclassic.ui.LocalGameSettings
+import com.stefan.floridaclassic.ui.sound.LocalSoundEffectsControl
 import com.stefan.floridaclassic.ui.theme.GameColors
 import com.stefan.floridaclassic.ui.theme.GameTypography
 import org.jetbrains.compose.resources.StringResource
@@ -43,12 +44,14 @@ import org.jetbrains.compose.resources.stringResource
  */
 @Composable
 internal fun MatchupStrip() {
+    val showsSettings = LocalGameSettings.current != null
+    val showsSoundControl = LocalSoundEffectsControl.current != null
     Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+        modifier = Modifier.fillMaxWidth().padding(vertical = if (showsSettings) 2.dp else 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Canvas(Modifier.size(26.dp, 21.dp)) {
+        if (!showsSoundControl) Canvas(Modifier.size(26.dp, 21.dp)) {
             for (stripe in 0..2) {
                 val x = size.width * (0.07f + stripe * 0.26f)
                 drawLine(
@@ -64,7 +67,7 @@ internal fun MatchupStrip() {
         )
         TeamLabel(stringResource(Res.string.team_miami), GameColors.arenaSurface)
         TeamLabel(stringResource(Res.string.team_daytona), GameColors.daytonaMaroon)
-        GameMusicToggle()
+        GameControls(GameColors.cream)
     }
 }
 
@@ -80,12 +83,12 @@ private fun TeamLabel(name: String, background: Color) {
 @Composable
 internal fun DriveStrip(
     yardsToGoal: Int,
-    defenderCount: Int,
     difficultyLabel: StringResource?,
     redZone: RedZoneUiState?,
+    modifier: Modifier = Modifier,
 ) {
     Column(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+        modifier = modifier.fillMaxWidth().padding(vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         FlowRow(
@@ -101,10 +104,6 @@ internal fun DriveStrip(
                     style = TextStyle(color = GameColors.fieldLine, fontSize = 12.sp, fontWeight = FontWeight.Bold),
                 )
             }
-            BasicText(
-                pluralStringResource(Res.plurals.defenders_on_field, defenderCount, defenderCount),
-                style = TextStyle(color = GameColors.daytonaGold, fontSize = 12.sp, fontWeight = FontWeight.Bold),
-            )
         }
         if (redZone != null) {
             FlowRow(
@@ -121,13 +120,13 @@ internal fun DriveStrip(
                     Modifier.alpha(0f).clearAndSetSemantics {}
                 }
                 BasicText(
-                    stringResource(Res.string.red_zone_ready),
+                    stringResource(Res.string.red_zone_ready, redZone.secondsUntilSnap ?: 1),
                     modifier = hintModifier,
                     style = TextStyle(color = GameColors.fieldLine, fontSize = 12.sp),
                 )
             }
         }
-        DriveMeter(yardsToGoal, totalYards = if (redZone == null) 100 else 20)
+        DriveMeter(yardsToGoal, totalYards = redZone?.startingYards ?: 100)
     }
 }
 

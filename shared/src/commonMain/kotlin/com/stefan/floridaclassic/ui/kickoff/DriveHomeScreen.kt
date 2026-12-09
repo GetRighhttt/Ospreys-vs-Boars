@@ -40,8 +40,7 @@ import androidx.compose.ui.unit.sp
 import com.stefan.floridaclassic.game.model.DriveDifficulty
 import com.stefan.floridaclassic.resources.Res
 import com.stefan.floridaclassic.resources.osprey_mascot
-import com.stefan.floridaclassic.ui.music.GameMusicToggle
-import com.stefan.floridaclassic.ui.music.LocalGameMusic
+import com.stefan.floridaclassic.ui.GameControls
 import com.stefan.floridaclassic.ui.theme.GameColorScheme
 import com.stefan.floridaclassic.ui.theme.GameColors
 import com.stefan.floridaclassic.ui.theme.GameTypography
@@ -51,6 +50,9 @@ import com.stefan.floridaclassic.resources.choose_difficulty
 import com.stefan.floridaclassic.resources.defender_waves
 import com.stefan.floridaclassic.resources.defensive_rush
 import com.stefan.floridaclassic.resources.difficulty_record
+import com.stefan.floridaclassic.resources.drive_placement_kickoff
+import com.stefan.floridaclassic.resources.drive_placement_red_zone
+import com.stefan.floridaclassic.resources.drive_placements_title
 import com.stefan.floridaclassic.resources.drive_length
 import com.stefan.floridaclassic.resources.drive_matchup
 import com.stefan.floridaclassic.resources.home
@@ -89,33 +91,38 @@ internal fun DriveHomeScreen(
         val compact = maxHeight < 650.dp
         val shortLandscape = wide && maxHeight < 500.dp
         val wideBodyHeight = (maxHeight - if (shortLandscape) 74.dp else 120.dp).coerceAtLeast(0.dp)
+        val sectionSpacing = when {
+            shortLandscape -> 10.dp
+            wide -> 26.dp
+            else -> 16.dp
+        }
         Column(
             Modifier.widthIn(max = if (wide) 980.dp else 490.dp).fillMaxWidth()
-                .verticalScroll(rememberScrollState())
                 .padding(horizontal = if (wide) 30.dp else 20.dp, vertical = if (shortLandscape) 8.dp else 14.dp),
-            verticalArrangement = Arrangement.spacedBy(when {
-                shortLandscape -> 10.dp
-                wide -> 26.dp
-                else -> 16.dp
-            }),
+            verticalArrangement = Arrangement.spacedBy(sectionSpacing),
         ) {
             HomeHeader(colors, onBack, onPlaybook)
-            if (wide) {
-                Box(Modifier.heightIn(min = wideBodyHeight), contentAlignment = Alignment.Center) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(32.dp), verticalAlignment = Alignment.CenterVertically) {
-                        MatchupPanel(
-                            state.selected, redZoneChallenge, compact = shortLandscape,
-                            modifier = Modifier.weight(1f), wide = true,
-                        )
-                        DifficultyPicker(
-                            state, colors, onDifficultyChange, onStart,
-                            modifier = Modifier.weight(1f), compact = shortLandscape,
-                        )
+            Column(
+                Modifier.weight(1f, fill = false).fillMaxWidth().verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(sectionSpacing),
+            ) {
+                if (wide) {
+                    Box(Modifier.heightIn(min = wideBodyHeight), contentAlignment = Alignment.Center) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(32.dp), verticalAlignment = Alignment.CenterVertically) {
+                            MatchupPanel(
+                                state.selected, redZoneChallenge, compact = shortLandscape,
+                                modifier = Modifier.weight(1f), wide = true,
+                            )
+                            DifficultyPicker(
+                                state, colors, onDifficultyChange, onStart,
+                                modifier = Modifier.weight(1f), compact = shortLandscape,
+                            )
+                        }
                     }
+                } else {
+                    MatchupPanel(state.selected, redZoneChallenge, compact)
+                    DifficultyPicker(state, colors, onDifficultyChange, onStart)
                 }
-            } else {
-                MatchupPanel(state.selected, redZoneChallenge, compact)
-                DifficultyPicker(state, colors, onDifficultyChange, onStart)
             }
         }
     }
@@ -125,12 +132,14 @@ internal fun DriveHomeScreen(
 private fun HomeHeader(colors: GameColorScheme, onBack: () -> Unit, onPlaybook: () -> Unit) {
     Row(
         Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        HomeHeaderAction(stringResource(Res.string.home), colors, onBack)
-        Spacer(Modifier.weight(1f))
-        HomeHeaderAction(stringResource(Res.string.how_to_play), colors, onPlaybook)
+        FlowRow(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            HomeHeaderAction(stringResource(Res.string.home), colors, onBack)
+            HomeHeaderAction(stringResource(Res.string.how_to_play), colors, onPlaybook)
+        }
+        GameControls(colors.text)
     }
 }
 
@@ -204,7 +213,9 @@ private fun MatchupPanel(
                         ),
                     )
                     BasicText(
-                        stringResource(if (redZoneChallenge) Res.string.red_zone_drive_length else Res.string.drive_length),
+                        if (redZoneChallenge) {
+                            stringResource(Res.string.red_zone_drive_length, selected.redZoneStartingYards)
+                        } else stringResource(Res.string.drive_length),
                         style = TextStyle(
                             color = GameColors.fieldLine, fontSize = 13.sp,
                             fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Medium,
@@ -214,22 +225,21 @@ private fun MatchupPanel(
                 OspreyMascot(Modifier.weight(0.95f).height(mascotSize))
             }
         }
-        val defenders = if (redZoneChallenge) selected.redZoneDefenders else selected.kickoffDefenders
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             BasicText(
-                stringResource(
-                    if (redZoneChallenge) Res.string.red_zone_formation else Res.string.defensive_rush,
-                    defenders,
-                ),
+                if (redZoneChallenge) stringResource(Res.string.red_zone_formation, selected.redZoneTiers)
+                else stringResource(Res.string.defensive_rush),
                 Modifier.weight(1f),
                 style = TextStyle(color = GameColors.cream, fontSize = 13.sp, fontWeight = FontWeight.SemiBold),
             )
-            key(selected.id) {
-                RushPreview(selected, defenders, Modifier.weight(1f).height(if (redZoneChallenge) 38.dp else 28.dp))
+            if (!redZoneChallenge) {
+                key(selected.id) {
+                    RushPreview(selected, selected.kickoffDefenders, Modifier.weight(1f).height(28.dp))
+                }
             }
         }
     }
@@ -295,16 +305,29 @@ private fun DifficultyPicker(
                 DifficultyRow(option, option == state.selected, state.redZoneChallenge, colors, onDifficultyChange, compact)
             }
         }
-        if (LocalGameMusic.current != null) {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                StartDriveAction(state.redZoneChallenge, onStart, Modifier.weight(1f))
-                GameMusicToggle(darkSurface = false)
+        StartDriveAction(state.redZoneChallenge, onStart, Modifier.fillMaxWidth())
+        if (state.placements.isNotEmpty()) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                BasicText(
+                    stringResource(Res.string.drive_placements_title),
+                    Modifier.semantics { heading() },
+                    style = GameTypography.action.copy(color = colors.text),
+                )
+                for (run in state.placements) {
+                    val label = if (state.redZoneChallenge) {
+                        stringResource(
+                            Res.string.drive_placement_red_zone,
+                            run.rank, run.attempts, run.tenths / 10, run.tenths % 10,
+                        )
+                    } else {
+                        stringResource(
+                            Res.string.drive_placement_kickoff,
+                            run.rank, run.yards, run.tenths / 10, run.tenths % 10,
+                        )
+                    }
+                    BasicText(label, style = TextStyle(color = colors.text, fontSize = 14.sp))
+                }
             }
-        } else {
-            StartDriveAction(state.redZoneChallenge, onStart, Modifier.fillMaxWidth())
         }
     }
 }
@@ -337,10 +360,7 @@ private fun DifficultyRow(
             )
             if (!redZoneChallenge) {
                 BasicText(
-                    pluralStringResource(
-                        Res.plurals.defender_waves, option.defendersPerWave,
-                        option.defendersPerWave, option.yardsBetweenWaves,
-                    ),
+                    stringResource(Res.string.defender_waves, option.yardsBetweenWaves),
                     style = TextStyle(color = colors.secondaryText, fontSize = 13.sp),
                 )
                 option.record?.let { record ->
@@ -376,12 +396,12 @@ private fun PressureMeter(pressure: Int, selected: Boolean, colors: GameColorSch
     ) {
         Canvas(Modifier.size(20.dp)) {
             val active = if (selected) colors.surface else colors.secondaryText
-            for (bar in 0..2) {
-                val height = (7 + bar * 5).dp.toPx()
+            for (bar in 0..3) {
+                val height = (7 + bar * 4).dp.toPx()
                 drawRoundRect(
                     color = if (bar < pressure) active else active.copy(alpha = 0.24f),
-                    topLeft = Offset(bar * 7.5.dp.toPx(), size.height - height),
-                    size = Size(4.dp.toPx(), height),
+                    topLeft = Offset(bar * 5.5.dp.toPx(), size.height - height),
+                    size = Size(3.5.dp.toPx(), height),
                     cornerRadius = CornerRadius(1.dp.toPx()),
                 )
             }

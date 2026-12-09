@@ -15,12 +15,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.ui.graphics.Color
 
+/**
+ * Sets the timing for the tunnel entrance and difficulty previews. The screens decide when to
+ * start each animation.
+ *
+ * @author Stefan Bayne
+ * @since 2026-12-08
+ */
 internal suspend fun Animatable<Float, AnimationVector1D>.playTunnelEntrance() {
     animateTo(1f, tween(durationMillis = 3000, easing = FastOutSlowInEasing))
-}
-
-internal suspend fun Animatable<Float, AnimationVector1D>.playDiagramReveal() {
-    animateTo(1f, tween(durationMillis = 2600, delayMillis = 180, easing = LinearEasing))
 }
 
 @Composable

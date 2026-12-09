@@ -22,5 +22,7 @@ fun MainViewController() = ComposeUIViewController {
         UIUserInterfaceIdiomPhone, UIUserInterfaceIdiomPad -> TouchSteering.Thumbstick
         else -> TouchSteering.Standard
     }
-    CompositionLocalProvider(LocalTouchSteering provides steering) { App() }
+    CompositionLocalProvider(LocalTouchSteering provides steering) {
+        App(enableSoundtrack = true, enableSoundEffects = true)
+    }
 }

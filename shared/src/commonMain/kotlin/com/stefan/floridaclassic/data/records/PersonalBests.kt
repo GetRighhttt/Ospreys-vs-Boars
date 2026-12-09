@@ -44,8 +44,7 @@ internal interface DriveRecordStorage {
 }
 
 @Composable
-internal fun rememberPersonalBests(): PersonalBests {
-    val storage = rememberDriveRecordStorage()
+internal fun rememberPersonalBests(storage: DriveRecordStorage): PersonalBests {
     return remember(storage) { PersonalBests(storage) }
 }
 

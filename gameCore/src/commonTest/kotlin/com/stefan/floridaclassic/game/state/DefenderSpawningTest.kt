@@ -81,9 +81,10 @@ class DefenderSpawningTest {
     @Test
     fun difficultyControlsTheFirstWaveAndTotalDefenderCount() {
         val profiles = listOf(
-            Triple(DriveDifficulty.Easy, 80f, 6),
-            Triple(DriveDifficulty.Medium, 85f, 9),
-            Triple(DriveDifficulty.Hard, 90f, 22),
+            Triple(DriveDifficulty.Easy, 95f, 42),
+            Triple(DriveDifficulty.Medium, 95f, 42),
+            Triple(DriveDifficulty.Hard, 96f, 52),
+            Triple(DriveDifficulty.Extreme, 96f, 52),
         )
         for ((difficulty, yardsToGoal, total) in profiles) {
             val state = ArenaState(
@@ -99,7 +100,7 @@ class DefenderSpawningTest {
             assertEquals(difficulty.kickoffDefenders, state.defenders.size)
             state.moveToYardsRemaining(yardsToGoal)
             assertEquals(difficulty.kickoffDefenders + difficulty.defendersPerWave, state.defenders.size)
-            state.moveToYardsRemaining(1f)
+            state.moveToYardsRemaining(0.5f)
             assertEquals(total, state.defenders.size)
             state.restart()
             assertEquals(difficulty.kickoffDefenders, state.defenders.size)

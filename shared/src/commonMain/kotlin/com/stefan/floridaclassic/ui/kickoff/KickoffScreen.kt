@@ -22,7 +22,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -35,13 +34,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.stefan.floridaclassic.resources.Res
 import com.stefan.floridaclassic.resources.stadium_tunnel
-import com.stefan.floridaclassic.ui.music.GameMusicToggle
 import com.stefan.floridaclassic.ui.theme.GameColors
 import com.stefan.floridaclassic.ui.theme.GameTypography
 import org.jetbrains.compose.resources.painterResource
 import com.stefan.floridaclassic.resources.how_to_play
 import com.stefan.floridaclassic.resources.kickoff
-import com.stefan.floridaclassic.resources.privacy_policy
 import com.stefan.floridaclassic.resources.redzone
 import com.stefan.floridaclassic.resources.team_daytona
 import com.stefan.floridaclassic.resources.team_miami
@@ -50,13 +47,18 @@ import org.jetbrains.compose.resources.stringResource
 import com.stefan.floridaclassic.resources.title_wordmark
 
 /**
- * Gives the player a place to choose a mode or open the playbook.
- * The artwork pulls back to its fitted size on a graphics layer while the
- * title and buttons stay in place.
+ * Lets the player choose a mode or open the playbook. The tunnel artwork pulls back
+ * while the title and buttons stay in place.
+ *
+ * @author Stefan Bayne
+ * @since 2026-12-05
  */
 @Composable
-internal fun KickoffScreen(onKickoff: () -> Unit, onRedZone: () -> Unit, onPlaybook: () -> Unit) {
-    val uriHandler = LocalUriHandler.current
+internal fun KickoffScreen(
+    onKickoff: () -> Unit,
+    onRedZone: () -> Unit,
+    onPlaybook: () -> Unit,
+) {
     val tunnelScale = remember { Animatable(1.16f) }
     LaunchedEffect(Unit) {
         tunnelScale.playTunnelEntrance()
@@ -119,7 +121,6 @@ internal fun KickoffScreen(onKickoff: () -> Unit, onRedZone: () -> Unit, onPlayb
                 BasicText(stringResource(Res.string.versus_compact), style = TextStyle(color = GameColors.cream, fontWeight = FontWeight.Bold, fontSize = 12.sp))
                 BasicText(stringResource(Res.string.team_daytona), Modifier.background(GameColors.daytonaMaroon).padding(horizontal = 8.dp, vertical = 4.dp),
                     style = TextStyle(color = GameColors.cream, fontWeight = FontWeight.Black, fontSize = 13.sp))
-                GameMusicToggle()
             }
             BasicText(
                 buildAnnotatedString {
@@ -144,9 +145,6 @@ internal fun KickoffScreen(onKickoff: () -> Unit, onRedZone: () -> Unit, onPlayb
                     itemVerticalAlignment = Alignment.CenterVertically,
                 ) {
                     HomeLink(stringResource(Res.string.how_to_play), onPlaybook)
-                    HomeLink(stringResource(Res.string.privacy_policy)) {
-                        uriHandler.openUri("https://github.com/GetRighhttt/Famu-Kotlin-Arena-Game/blob/master/PRIVACY.md")
-                    }
                 }
             }
         }
