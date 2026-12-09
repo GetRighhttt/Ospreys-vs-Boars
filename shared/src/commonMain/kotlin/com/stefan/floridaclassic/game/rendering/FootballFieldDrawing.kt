@@ -70,12 +70,12 @@ fun DrawScope.drawFootballField(
         drawLine(
             color = if (isGoalLine) GameColors.cream else GameColors.fieldLine,
             start = Offset(0f, y), end = Offset(fieldSize.width, y),
-            strokeWidth = if (isGoalLine) 3.dp.toPx() else 2.dp.toPx(),
+            strokeWidth = if (isGoalLine) 4.dp.toPx() else 2.5.dp.toPx(),
         )
     }
     val hashWidth = minOf(8.dp.toPx(), fieldSize.width * 0.025f)
     val yardHeight = sectionHeight / 10f
-    val markingWidth = minOf(1.5.dp.toPx(), yardHeight * 0.4f)
+    val markingWidth = minOf(1.75.dp.toPx(), yardHeight * 0.4f)
     // Convert the viewport edges to yard indices and keep neighboring rows for clipping.
     val visibleYards = if (visibleTop != null && yardHeight > 0f) {
         val first = floor((visibleTop - endZoneHeight) / yardHeight).toInt()
@@ -105,7 +105,7 @@ fun DrawScope.drawFootballField(
     for (yard in 1..9) {
         val number = if (yard <= 5) yard * 10 else (10 - yard) * 10
         val text = textMeasurer.measure(number.toString(), style = TextStyle(
-            color = GameColors.fieldLine, fontSize = 16.sp, fontWeight = FontWeight.Bold,
+            color = GameColors.fieldLine, fontSize = 17.sp, fontWeight = FontWeight.Bold,
         ))
         val y = endZoneHeight + sectionHeight * yard - text.size.height / 2f
         val margin = minOf(20.dp.toPx(), fieldSize.width * 0.04f)

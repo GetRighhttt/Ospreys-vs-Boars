@@ -21,14 +21,13 @@ numbers follow the branch order in the table.
 4. Try a lesson's experiment. Predict the result, change one value, then run
    again and compare what you see with your prediction.
 
-The title screen opens in the stadium tunnel. Play opens the difficulty picker.
-How to play leads through three lessons on steering, defenders, and scoring.
-On the last page, tap **Choose difficulty** to open the same picker.
-Easy is selected when you first arrive.
+Home opens in the stadium tunnel. Both **Kickoff** and **Redzone** open the
+difficulty picker. Easy is selected when you first arrive. **How to play**
+leads through three lessons on steering, defenders, and scoring.
 
 The [stadium tunnel artwork](../shared/src/commonMain/composeResources/drawable/stadium_tunnel.jpg)
 ships as a shared Compose resource. A three-second pullback reveals the full
-image while Play and How to play stay available.
+image while the Home buttons stay available.
 
 <details>
 <summary>Stadium artwork prompt</summary>
@@ -39,9 +38,9 @@ Generated with the built-in ImageGen tool.
 
 </details>
 
-Use WASD or the arrow keys on desktop. Drag and hold with a finger or mouse to
-steer. Drag farther for more speed. Move back to where the drag began or
-release to stop. A quick flick on a touchscreen adds a short glide.
+On mobile, steer with the bubble and use the move buttons on the right. In
+landscape, the field sits between them. On desktop, use WASD, the arrow keys,
+or drag with a mouse. Drag farther for more speed and release to stop.
 
 Each lesson below describes its own checkpoint, from the circles in the tap
 lesson to the football uniforms used in later checkpoints.
@@ -50,7 +49,7 @@ The source code is available under the [MIT license](../LICENSE).
 
 ## Current gameplay
 
-The camera advances toward the Ospreys end zone at 32 dp per second. Both end
+The camera advances toward the Ospreys end zone at 48 dp per second. Both end
 zones are five yards deeper and have the Osprey mascot at their centers. The
 runner starts in the near end zone and can run at up to 275 dp per second.
 Juke and Spin briefly move the runner faster to break through defenders.
@@ -61,8 +60,8 @@ sets the chase speed and when more defenders arrive.
 | Difficulty | Defender waves | Chase speed |
 | --- | --- | --- |
 | Easy | Start with two. Add one every 20 yards from upfield. | 150 dp/s |
-| Medium | Start with two. Add one every 15 yards from upfield or a sideline. | 170 dp/s |
-| Hard | Start with two. Add two every 10 yards from all sides. | 195 dp/s |
+| Medium | Start with three. Add one every 15 yards from upfield or a sideline. | 170 dp/s |
+| Hard | Start with four. Add two every 10 yards from all sides. | 195 dp/s |
 
 Revisiting a milestone keeps the defender count steady. The scoreboard shows
 yards to goal, difficulty, and the number of defenders on the field.
@@ -74,10 +73,20 @@ repeat it or choose another. Jukes push defenders on side contact. Spin can
 also hit a defender head-on, turning them as they slide away. The push can
 transfer to a second defender.
 
-A tackle stops the run. Once the far end is fully revealed,
+A tackle stops the Kickoff drive. Once the far end is fully revealed,
 reaching its goal line scores a touchdown. After a tackle, Try again restarts
 the same difficulty. A touchdown offers the next difficulty or a replay on
 Hard. Either result lets you return to the picker.
+
+Kickoff records the farthest yard reached during the drive, even if the runner
+retreats before a tackle. The difficulty picker shows each difficulty's local
+personal best and touchdown count.
+
+Redzone starts the runner at the 35 and the first pair of defenders at the
+20. As the runner advances and clears each pair, another pair enters farther
+upfield. Easy through Extreme send three through six waves. The ball snaps
+on the first steering input or move, or after two seconds. One touchdown or
+three tackles ends the challenge.
 
 Follow a swipe into the game loop and work through examples of first contact,
 yardage, and chain knockback in the [drive movement and collision guide](drive-movement-and-collisions.md).
@@ -85,7 +94,7 @@ yardage, and chain knockback in the [drive movement and collision guide](drive-m
 ## Project map
 
 `gameCore` is the Kotlin Multiplatform game engine. It owns the player,
-camera, and tackle rules and builds a `NeonGameCore` framework for Swift.
+camera, and tackle rules and builds an `OspreysGameCore` framework for Swift.
 The Compose presentation in `shared` uses `ArenaViewModel` to turn an engine
 update into one frame of UI state. This is the first checkpoint toward native
 mobile screens with a shared engine.
@@ -177,6 +186,37 @@ If a build fails before compiling, run `./gradlew --version` and check which
 JDK Gradle is using. For an Android SDK error, set the SDK path in Android
 Studio or in your local `local.properties`. To use a physical Android device,
 enable USB debugging and accept its debugging prompt when connecting.
+
+## Apple release builds
+
+Archive the `FloridaClassic` scheme for a generic iOS device in Xcode. Use
+the `com.stefan.floridaclassic` app record when exporting for App Store
+Connect. Verify the build number in App Store Connect before uploading.
+
+The 2.0 release uses iOS build 6 for iPhone and iPad and macOS 2.0.0 build 2
+for the native Apple silicon app. The iOS Home Screen label is `OvB`. See the
+[changelog](../CHANGELOG.md) for player-facing changes.
+
+For App Review, record the installed iPhone build from launch through a
+Kickoff drive, its result, and Retry. Attach the video to the iOS version's
+App Review Information and list the phone, OS, and build in Notes. Verify
+Redzone and the scorecard share sheet on iPad and check that the listing
+screenshots show the current build on both device sizes.
+
+For the native Mac installer, set `JAVA_HOME` to Amazon Corretto 21 and pass
+the name shared by the Mac app and installer signing identities.
+
+```sh
+./gradlew :desktopApp:packagePkg -PmacAppStore=true \
+  "-Pcompose.desktop.mac.signing.identity=$MAC_APP_STORE_SIGNING_NAME"
+```
+
+If you switch JDKs after packaging, rerun `:desktopApp:createRuntimeImage`,
+`:desktopApp:createDistributable`, and `:desktopApp:packagePkg` with `--rerun`
+after each task name. Gradle can reuse the previous runtime otherwise. The
+Homebrew JDK's font library loads dependencies from `/opt/homebrew`, which
+the App Sandbox blocks. Verify the installer signature with
+`pkgutil --check-signature` and launch the app from its payload.
 
 ## Learning sequence
 
@@ -928,7 +968,7 @@ priority. Earlier one-screen arena tests use `fieldScreens = 1f` so they continu
 testing their original collision geometry.
 
 Desktop rendering tests in `FieldRenderingTest.kt` drive real Compose frame
-clock timestamps through App and check that a yard line moves about 32 pixels
+clock timestamps through App and check that a yard line moves about 48 pixels
 in one second. They also render the far end zone and check for gold goalposts
 and lettering. Previews are saved under `desktopApp/build/reports/field-camera`.
 Run these with `./gradlew :desktopApp:jvmTest`.

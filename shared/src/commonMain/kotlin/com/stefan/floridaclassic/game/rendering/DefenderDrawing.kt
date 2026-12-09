@@ -11,11 +11,8 @@ import kotlin.math.atan2
 import kotlin.math.sin
 
 /**
- * Turns the maroon-and-gold defender toward the runner. The uniform faces up
- * at zero degrees, so a target directly below it needs a half turn.
- * atan2 normally measures from the positive x axis. Passing (dx, -dy) measures
- * clockwise from up, which matches the uniform. Multiplying radians by 180 / PI
- * gives the degrees that DrawScope.rotate expects.
+ * The uniform faces up at zero degrees. Rushers face downfield and turn
+ * toward the runner when they pass within a few player widths.
  * A hit flashes at the defender and the brace pose relaxes as their glide slows.
  *
  * @author Stefan Bayne
@@ -26,10 +23,15 @@ fun DrawScope.drawDefender(
     target: Offset? = null,
     knockback: DefenderKnockbackUi? = null,
     stride: Float = 0f,
+    rushesDownfield: Boolean = false,
 ) {
     val direction = target?.minus(defender.position)
-    val heading = if (direction == null || direction == Offset.Zero) 180f else
-        (atan2(direction.x, -direction.y) * 180f / PI).toFloat()
+    val heading = when {
+        direction == null || direction == Offset.Zero -> 180f
+        rushesDownfield -> rushHeading(direction, defender.radius)
+        else -> (atan2(direction.x, -direction.y) * 180f / PI).toFloat()
+    }
+    val uniformWidth = if (rushesDownfield) 1.10f else 1f
     val progress = knockback?.progress ?: 1f
     val remaining = 1f - progress
     val brace = remaining * remaining
@@ -46,7 +48,15 @@ fun DrawScope.drawDefender(
     }
     drawFootballPlayer(
         defender, jersey = GameColors.daytonaJersey, helmet = GameColors.daytonaHelmet, heading = heading + turn,
-        carriesBall = false, widthScale = 1f + 0.16f * brace,
+        carriesBall = false, widthScale = uniformWidth * (1f + 0.16f * brace),
         lengthScale = 1f - 0.20f * brace, stride = stride,
     )
+}
+
+private fun rushHeading(toRunner: Offset, radius: Float): Float {
+    if (radius <= 0f) return 180f
+    val proximity = ((radius * 8f - toRunner.getDistance()) / (radius * 5f)).coerceIn(0f, 1f)
+    val passing = (1f + toRunner.y / (radius * 3f)).coerceIn(0f, 1f)
+    val turn = (atan2(-toRunner.x, toRunner.y) * 180f / PI).toFloat().coerceIn(-80f, 80f)
+    return 180f + turn * proximity * passing
 }

@@ -1,8 +1,6 @@
 package com.stefan.floridaclassic.ui.kickoff
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -36,13 +34,15 @@ import androidx.compose.ui.unit.sp
 import com.stefan.floridaclassic.ui.arena.ArenaUiState.PlayerUi
 import com.stefan.floridaclassic.game.rendering.drawDefender
 import com.stefan.floridaclassic.game.rendering.drawPlayer
+import com.stefan.floridaclassic.game.input.LocalTouchSteering
+import com.stefan.floridaclassic.game.input.TouchSteering
 import com.stefan.floridaclassic.ui.theme.GameColors
 import kotlin.math.PI
 import kotlin.math.atan2
 import kotlin.math.sin
 import com.stefan.floridaclassic.resources.Res
 import com.stefan.floridaclassic.resources.back
-import com.stefan.floridaclassic.resources.choose_difficulty
+import com.stefan.floridaclassic.resources.close
 import com.stefan.floridaclassic.resources.next
 import com.stefan.floridaclassic.resources.playbook_defense
 import com.stefan.floridaclassic.resources.playbook_defense_instructions
@@ -51,33 +51,37 @@ import com.stefan.floridaclassic.resources.playbook_goal_instructions
 import com.stefan.floridaclassic.resources.playbook_progress
 import com.stefan.floridaclassic.resources.playbook_runner
 import com.stefan.floridaclassic.resources.playbook_runner_keyboard
+import com.stefan.floridaclassic.resources.playbook_runner_joystick
 import com.stefan.floridaclassic.resources.playbook_runner_touch
 import com.stefan.floridaclassic.resources.skip_intro
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
+/**
+ * Shows the movement, defense, and scoring lessons. Back returns to the previous lesson or exits to
+ * the screen that opened the playbook.
+ *
+ * @author Stefan Bayne
+ * @since 2026-12-05
+ */
 private enum class PlaybookPage(val title: StringResource) {
     Runner(Res.string.playbook_runner),
     Defense(Res.string.playbook_defense),
     Goal(Res.string.playbook_goal),
 }
 
-/**
- * Takes over the screen while the player reads the controls. Back returns to
- * the previous lesson or the screen that opened the playbook.
- */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 internal fun PlaybookScreen(
     useKeyboardHints: Boolean,
-    backLabel: StringResource,
-    onBack: () -> Unit,
-    onFinish: () -> Unit,
+    firstLaunch: Boolean,
+    returnLabel: StringResource,
+    onExit: () -> Unit,
 ) {
     var index by rememberSaveable { mutableIntStateOf(0) }
     val pages = PlaybookPage.entries
     val page = pages[index]
-    val goBack: () -> Unit = { if (index > 0) index-- else onBack() }
+    val goBack: () -> Unit = { if (index > 0) index-- else onExit() }
     BackHandler(onBack = goBack)
 
     BoxWithConstraints(
@@ -95,7 +99,7 @@ internal fun PlaybookScreen(
                     stringResource(Res.string.playbook_progress, index + 1, pages.size),
                     style = TextStyle(color = GameColors.cream, fontSize = 13.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp),
                 )
-                KickoffButton(stringResource(Res.string.skip_intro), onFinish, primary = false)
+                KickoffButton(stringResource(if (firstLaunch) Res.string.skip_intro else Res.string.close), onExit, primary = false)
             }
             Row(Modifier.fillMaxWidth().height(4.dp).background(GameColors.rail)) {
                 repeat(pages.size) { step ->
@@ -118,10 +122,13 @@ internal fun PlaybookScreen(
                 Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                KickoffButton(stringResource(if (index == 0) backLabel else Res.string.back), goBack, primary = false)
+                if (index > 0 || !firstLaunch) {
+                    KickoffButton(stringResource(if (index == 0) returnLabel else Res.string.back), goBack, primary = false)
+                }
+                val nextLabel = if (page == PlaybookPage.Goal) returnLabel else Res.string.next
                 KickoffButton(
-                    stringResource(if (page == PlaybookPage.Goal) Res.string.choose_difficulty else Res.string.next),
-                    { if (page == PlaybookPage.Goal) onFinish() else index++ },
+                    stringResource(nextLabel),
+                    { if (page == PlaybookPage.Goal) onExit() else index++ },
                     Modifier.weight(1f),
                 )
             }
@@ -132,10 +139,10 @@ internal fun PlaybookScreen(
 @Composable
 private fun PageInstructions(page: PlaybookPage, useKeyboardHints: Boolean, modifier: Modifier) {
     val instruction = when (page) {
-        PlaybookPage.Runner -> if (useKeyboardHints) {
-            Res.string.playbook_runner_keyboard
-        } else {
-            Res.string.playbook_runner_touch
+        PlaybookPage.Runner -> when {
+            useKeyboardHints -> Res.string.playbook_runner_keyboard
+            LocalTouchSteering.current == TouchSteering.Thumbstick -> Res.string.playbook_runner_joystick
+            else -> Res.string.playbook_runner_touch
         }
         PlaybookPage.Defense -> Res.string.playbook_defense_instructions
         PlaybookPage.Goal -> Res.string.playbook_goal_instructions
@@ -163,7 +170,7 @@ private fun PageInstructions(page: PlaybookPage, useKeyboardHints: Boolean, modi
 private fun PlayDiagram(page: PlaybookPage, modifier: Modifier) {
     val progress = remember(page) { Animatable(0f) }
     LaunchedEffect(progress) {
-        progress.animateTo(1f, tween(durationMillis = 2600, delayMillis = 180, easing = LinearEasing))
+        progress.playDiagramReveal()
     }
     Canvas(modifier.background(GameColors.arenaSurface).clipToBounds()) {
         val band = size.height / 4f
@@ -220,10 +227,10 @@ private fun PlayDiagram(page: PlaybookPage, modifier: Modifier) {
             for ((index, lane) in listOf(0.24f, 0.79f).withIndex()) {
                 val approach = lerp(
                     Offset(size.width * lane, size.height * 0.32f),
-                    Offset(size.width * (if (index == 0) 0.46f else 0.69f), size.height * (if (index == 0) 0.61f else 0.44f)),
+                    Offset(size.width * lane, size.height * (if (index == 0) 0.61f else 0.44f)),
                     fraction,
                 )
-                drawDefender(PlayerUi(approach, radius), runner, stride = if (index == 0) stride else -stride)
+                drawDefender(PlayerUi(approach, radius), stride = if (index == 0) stride else -stride)
             }
         }
     }

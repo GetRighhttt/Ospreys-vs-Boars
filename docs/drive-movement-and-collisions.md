@@ -1,24 +1,18 @@
 # Drive movement and collisions
 
-Drag and hold on the field to steer. Drag farther for more speed, or
-bring your finger back to where the drag began to stop. Release to stop, or
-flick and lift quickly for a short glide. Use Juke for a fast sideways cut
-and Spin to break through a head-on defender.
+On mobile, steer with the bubble and release to stop. Use Juke for a fast
+sideways cut and Spin to break through a head-on defender.
 
 ## From touch to movement
 
-The game uses the first touch as the drag's center. Steering starts when the
-pointer moves more than 6 dp from that point. Steering speed builds as the drag
-moves farther out, reaching its 275 dp per second limit at 68 dp. The game eases
-toward the new speed and direction each frame. At full speed on a clear field,
-centering the drag or releasing slowly takes about a tenth of a second and
-about 6 dp to settle.
+The steering bubble measures travel from where the thumb touches it. The first
+0.5 dp of its 44 dp travel is neutral. Farther travel builds speed up to
+275 dp per second. Spin reads the latest thumb direction when you tap it,
+even while the runner is still turning. On desktop, the mouse can steer
+by dragging on the field. That drag uses a 0.5 dp dead zone and 68 dp of travel.
 
-A flick uses the finger's recent direction and speed when it leaves the
-screen. It needs a drag of at least 24 dp and a release speed of at least
-680 dp per second. The glide fades over about a quarter of a second and adds
-roughly 33 dp at the high end when starting from rest. Tap the field again
-or steer with the keyboard to cancel the glide.
+The field-drag touch handler can add a short glide based on release speed.
+The steering bubble returns to neutral on release.
 
 Start with the gesture and release handling, then follow the resulting steering
 input into the game loop. [TouchInput.kt](../shared/src/commonMain/kotlin/com/stefan/floridaclassic/game/input/TouchInput.kt) · [TouchState.kt](../shared/src/commonMain/kotlin/com/stefan/floridaclassic/game/input/TouchState.kt) · [App.kt](../shared/src/commonMain/kotlin/com/stefan/floridaclassic/App.kt)
@@ -101,8 +95,8 @@ assigned push distance. A glancing collision transfers less. That fraction
 is a game tuning value. Each defender can be pushed once per chain.
 
 The first defender slides for 320 ms. Defenders reached by a transfer slide
-for 260 ms. A direct hit adds 600 dp/s at the start of the slide, about 10 dp per
-frame at 60 Hz. The extra speed eases to zero, adding 96 dp over the glide on an
+for 260 ms. A direct hit adds 500 dp/s at the start of the slide, about 8 dp per
+frame at 60 Hz. The extra speed eases to zero, adding 80 dp over the glide on an
 open field. The engine uses elapsed time so the same hit travels the same
 distance at different refresh rates. Each
 defender then stumbles in place for 55 ms before returning to the chase. The

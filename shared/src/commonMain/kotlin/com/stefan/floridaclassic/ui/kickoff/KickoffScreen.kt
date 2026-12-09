@@ -1,8 +1,6 @@
 package com.stefan.floridaclassic.ui.kickoff
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -24,7 +22,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -37,13 +34,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.stefan.floridaclassic.resources.Res
 import com.stefan.floridaclassic.resources.stadium_tunnel
-import com.stefan.floridaclassic.ui.music.GameMusicToggle
 import com.stefan.floridaclassic.ui.theme.GameColors
 import com.stefan.floridaclassic.ui.theme.GameTypography
 import org.jetbrains.compose.resources.painterResource
 import com.stefan.floridaclassic.resources.how_to_play
-import com.stefan.floridaclassic.resources.play
-import com.stefan.floridaclassic.resources.privacy_policy
+import com.stefan.floridaclassic.resources.kickoff
+import com.stefan.floridaclassic.resources.redzone
 import com.stefan.floridaclassic.resources.team_daytona
 import com.stefan.floridaclassic.resources.team_miami
 import com.stefan.floridaclassic.resources.versus_compact
@@ -51,23 +47,29 @@ import org.jetbrains.compose.resources.stringResource
 import com.stefan.floridaclassic.resources.title_wordmark
 
 /**
- * Gives the player a place to start a drive or open the playbook.
- * The artwork pulls back to its fitted size on a graphics layer while the
- * title and buttons stay in place.
+ * Lets the player choose a mode or open the playbook. The tunnel artwork pulls back
+ * while the title and buttons stay in place.
+ *
+ * @author Stefan Bayne
+ * @since 2026-12-05
  */
 @Composable
-internal fun KickoffScreen(onPlay: () -> Unit, onPlaybook: () -> Unit) {
-    val uriHandler = LocalUriHandler.current
+internal fun KickoffScreen(
+    onKickoff: () -> Unit,
+    onRedZone: () -> Unit,
+    onPlaybook: () -> Unit,
+) {
     val tunnelScale = remember { Animatable(1.16f) }
     LaunchedEffect(Unit) {
-        tunnelScale.animateTo(1f, tween(durationMillis = 3000, easing = FastOutSlowInEasing))
+        tunnelScale.playTunnelEntrance()
     }
-    val shadow = GameColors.background
+    val shadow = GameColors.tunnelBackground
     val wordmark = stringResource(Res.string.title_wordmark)
     val accentStart = wordmark.indexOf('\n') + 1
 
     BoxWithConstraints(Modifier.fillMaxSize().background(shadow).clipToBounds()) {
         val wide = maxWidth >= 600.dp && maxWidth > maxHeight
+        val shortLandscape = wide && maxHeight < 500.dp
         val titleSize = when {
             wide && maxWidth >= 900.dp -> 68.sp
             wide -> 60.sp
@@ -78,22 +80,28 @@ internal fun KickoffScreen(onPlay: () -> Unit, onPlaybook: () -> Unit) {
             painter = painterResource(Res.drawable.stadium_tunnel),
             contentDescription = null,
             modifier = Modifier.align(Alignment.TopEnd)
-                .fillMaxWidth(if (wide) 0.68f else 1f).fillMaxHeight()
+                .fillMaxWidth(when {
+                    shortLandscape -> 0.48f
+                    wide -> 0.68f
+                    else -> 1f
+                }).fillMaxHeight()
                 .clipToBounds().graphicsLayer {
                     scaleX = tunnelScale.value
                     scaleY = tunnelScale.value
                     transformOrigin = TransformOrigin(if (wide) 1f else 0.5f, 0f)
                 },
-            contentScale = ContentScale.Fit,
+            contentScale = if (shortLandscape) ContentScale.Crop else ContentScale.Fit,
             alignment = if (wide) Alignment.CenterEnd else Alignment.TopCenter,
         )
         Box(Modifier.matchParentSize().background(
-            if (wide) Brush.horizontalGradient(
+            if (shortLandscape) Brush.horizontalGradient(
+                0.52f to shadow, 0.59f to shadow.copy(alpha = 0.56f), 0.71f to Color.Transparent,
+            ) else if (wide) Brush.horizontalGradient(
                 0.24f to shadow, 0.49f to shadow.copy(alpha = 0.74f),
                 0.70f to Color.Transparent,
             ) else Brush.verticalGradient(
-                0.35f to Color.Transparent, 0.61f to shadow.copy(alpha = 0.88f),
-                0.78f to shadow,
+                0f to shadow, 0.08f to Color.Transparent, 0.35f to Color.Transparent,
+                0.61f to shadow.copy(alpha = 0.88f), 0.78f to shadow,
             ),
         ))
         Column(
@@ -113,7 +121,6 @@ internal fun KickoffScreen(onPlay: () -> Unit, onPlaybook: () -> Unit) {
                 BasicText(stringResource(Res.string.versus_compact), style = TextStyle(color = GameColors.cream, fontWeight = FontWeight.Bold, fontSize = 12.sp))
                 BasicText(stringResource(Res.string.team_daytona), Modifier.background(GameColors.daytonaMaroon).padding(horizontal = 8.dp, vertical = 4.dp),
                     style = TextStyle(color = GameColors.cream, fontWeight = FontWeight.Black, fontSize = 13.sp))
-                GameMusicToggle()
             }
             BasicText(
                 buildAnnotatedString {
@@ -128,22 +135,34 @@ internal fun KickoffScreen(onPlay: () -> Unit, onPlaybook: () -> Unit) {
                     fontWeight = FontWeight.Black, fontStyle = FontStyle.Italic, letterSpacing = (-2).sp,
                 ),
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                KickoffButton(stringResource(Res.string.play), onPlay, Modifier.weight(1f))
-                KickoffButton(stringResource(Res.string.how_to_play), onPlaybook, primary = false)
-            }
-            Box(
-                modifier = Modifier.heightIn(min = 48.dp).clickable(role = Role.Button) {
-                    uriHandler.openUri("https://github.com/GetRighhttt/Famu-Kotlin-Arena-Game/blob/master/PRIVACY.md")
-                }.padding(horizontal = 12.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                BasicText(
-                    stringResource(Res.string.privacy_policy),
-                    style = TextStyle(color = GameColors.cream, fontSize = 13.sp),
-                )
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                    KickoffButton(stringResource(Res.string.kickoff), onKickoff, Modifier.weight(1f))
+                    KickoffButton(stringResource(Res.string.redzone), onRedZone, Modifier.weight(1f), primary = false)
+                }
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    itemVerticalAlignment = Alignment.CenterVertically,
+                ) {
+                    HomeLink(stringResource(Res.string.how_to_play), onPlaybook)
+                }
             }
         }
+    }
+}
+
+@Composable
+private fun HomeLink(label: String, onClick: () -> Unit) {
+    Box(
+        modifier = Modifier.heightIn(min = 48.dp)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 8.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        BasicText(
+            label,
+            style = TextStyle(color = GameColors.cream, fontSize = 14.sp, fontWeight = FontWeight.SemiBold),
+        )
     }
 }
 

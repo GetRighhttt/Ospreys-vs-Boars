@@ -14,21 +14,39 @@ import kotlin.test.assertTrue
  */
 class TouchStateTest {
     @Test
+    fun thumbstickIgnoresTheFirstHalfDpAndUsesTheLatestDirectionForMoves() {
+        val state = TouchState(1f, TouchSteering.Thumbstick)
+        state.start(Offset.Zero)
+        state.dragTo(Offset(0.5f, 0f))
+        assertEquals(Offset.Zero, state.steeringForFrame(1f / 60f))
+        state.dragTo(Offset(0.6f, 0f))
+        assertTrue(state.steeringForFrame(1f / 60f).x > 0f)
+
+        state.dragTo(Offset(44f, 0f))
+        state.steeringForFrame(0.2f)
+        state.dragTo(Offset(0f, -44f))
+        assertEquals(Offset(0f, -1f), state.moveDirection())
+        assertEquals(Offset(0f, -1f), state.bubbleDeflection())
+        state.release(Offset.Zero)
+        assertEquals(Offset.Zero, state.bubbleDeflection())
+    }
+
+    @Test
     fun smallDeflectionsSteerGentlyAndFullDeflectionBuildsSpeed() {
         val state = TouchState()
         state.start(Offset(100f, 100f))
-        state.dragTo(Offset(106f, 100f))
+        state.dragTo(Offset(100.5f, 100f))
         assertEquals(Offset.Zero, state.steeringForFrame(0.10f))
 
-        state.dragTo(Offset(107f, 100f))
+        state.dragTo(Offset(101f, 100f))
         assertTrue(state.steeringForFrame(0.10f).x in 0.001f..0.02f)
 
         state.dragTo(Offset(120f, 100f))
         repeat(12) { state.steeringForFrame(1f / 60f) }
-        assertTrue(state.steeringForFrame(1f / 60f).x in 0.16f..0.19f)
+        assertTrue(state.steeringForFrame(1f / 60f).x in 0.21f..0.24f)
 
         state.dragTo(Offset(168f, 100f))
-        assertTrue(state.steeringForFrame(1f / 60f).x in 0.28f..0.38f)
+        assertTrue(state.steeringForFrame(1f / 60f).x in 0.35f..0.41f)
         repeat(5) { state.steeringForFrame(1f / 60f) }
         assertTrue(state.direction().x in 0.9f..1f)
         assertTrue(state.isDragging)
@@ -76,7 +94,7 @@ class TouchStateTest {
             val state = TouchState(pixelsPerDp = density)
             state.start(Offset.Zero)
             state.dragTo(Offset(37f * density, 0f))
-            assertEquals(0.425f, state.direction().x, absoluteTolerance = 0.0001f)
+            assertEquals(0.4662f, state.direction().x, absoluteTolerance = 0.0001f)
             state.release(Offset(670f * density, 0f))
             assertEquals(Offset.Zero, state.steeringForFrame(0.10f))
         }

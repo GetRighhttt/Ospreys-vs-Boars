@@ -11,6 +11,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.InternalComposeUiApi
 import androidx.compose.ui.LocalSystemTheme
@@ -28,15 +29,20 @@ import com.stefan.floridaclassic.game.model.FieldSize
 import com.stefan.floridaclassic.game.model.FieldVector
 import com.stefan.floridaclassic.ui.arena.toArenaUiState
 import com.stefan.floridaclassic.ui.arena.Arena
+import com.stefan.floridaclassic.ui.arena.ArenaUiState.PlayerUi
 import com.stefan.floridaclassic.ui.theme.GameColors
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Density
+import com.stefan.floridaclassic.game.rendering.drawDefender
 import com.stefan.floridaclassic.game.rendering.drawFootballField
 import com.stefan.floridaclassic.game.rendering.footballFieldLettering
 import java.io.File
+import java.util.prefs.Preferences
 import org.jetbrains.skia.Bitmap
 import org.jetbrains.skia.Image
+import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
@@ -49,6 +55,111 @@ import kotlin.test.assertTrue
  */
 class FieldRenderingTest {
     private val reports = File("build/reports/field-camera").apply { mkdirs() }
+
+    private val preferences = Preferences.userRoot().node("com/stefan/floridaclassic")
+
+    @BeforeTest
+    fun resetMenuPreferences() {
+        preferences.put("playbook_seen", "true")
+        preferences.remove("touch_steering")
+    }
+
+    @Test
+    fun opensWithLaunchArtworkThenOffersTheWalkthroughOnceAndRestoresSettings() {
+        preferences.remove("playbook_seen")
+        fun withLaunch(check: (ImageComposeScene, () -> Image) -> Unit) {
+            val scene = ImageComposeScene(width = 390, height = 800) { App() }
+            try {
+                var frame = 0L
+                fun renderFrame() = scene.render(frame++ * 16_666_667L)
+                renderFrame().use { save(it, "portrait-launch-splash.png") }
+                assertTrue(scene.nodes().none { node ->
+                    node.config.getOrNull(SemanticsProperties.Text)?.any { it.text == "Begin" } == true ||
+                        node.config.getOrNull(SemanticsProperties.ContentDescription)?.contains("Settings") == true
+                })
+                repeat(90) { renderFrame().close() }
+                check(scene, ::renderFrame)
+            } finally {
+                scene.close()
+            }
+        }
+
+        withLaunch { scene, renderFrame ->
+            renderFrame().use { save(it, "portrait-launch-intro.png") }
+            scene.pressButton("Begin")
+            repeat(4) { renderFrame().close() }
+            scene.pressButton("Skip intro")
+            repeat(4) { renderFrame().close() }
+            scene.pressButton("Settings")
+            repeat(4) { renderFrame().close() }
+            scene.pressButton("Thumbstick")
+            renderFrame().use { save(it, "portrait-settings.png") }
+        }
+        withLaunch { scene, renderFrame ->
+            scene.pressButton("Settings")
+            repeat(4) { renderFrame().close() }
+            assertEquals(true, scene.findButton("Thumbstick").config[SemanticsProperties.Selected])
+            scene.pressButton("Close settings")
+            repeat(4) { renderFrame().close() }
+            scene.pressButton("How to play")
+            repeat(4) { renderFrame().close() }
+            scene.findButton("Close")
+        }
+    }
+
+    @Test
+    fun settingsPausesTheDriveAndTheSoundChoiceSurvivesALaunch() {
+        val key = "sound_effects_enabled"
+        preferences.remove(key)
+        try {
+            val scene = ImageComposeScene(width = 360, height = 720) {
+                App(enableSoundEffects = true)
+            }
+            try {
+                var frame = 0L
+                fun renderFrames(count: Int) = repeat(count) {
+                    scene.render(frame++ * 16_666_667L).close()
+                }
+                fun hasText(text: String) = scene.nodes().any { node ->
+                    node.config.getOrNull(SemanticsProperties.Text)?.any { it.text == text } == true
+                }
+                renderFrames(90)
+                assertEquals(ToggleableState.On, scene.findButton("Mute game audio").config[SemanticsProperties.ToggleableState])
+                scene.pressButton("Mute game audio")
+                renderFrames(2)
+                assertEquals(ToggleableState.Off, scene.findButton("Unmute game audio").config[SemanticsProperties.ToggleableState])
+                scene.pressButton("Redzone")
+                renderFrames(4)
+                scene.pressButton("Start challenge")
+                renderFrames(8)
+                scene.pressButton("Settings")
+                renderFrames(240)
+                assertEquals(ToggleableState.Off, scene.findButton("Unmute game audio").config[SemanticsProperties.ToggleableState])
+                assertFalse(hasText("Music"))
+                scene.pressButton("Close settings")
+                renderFrames(8)
+                assertTrue(hasText("Snap in 2s"))
+                scene.pressButton("Settings")
+                renderFrames(4)
+                scene.pressButton("Leave match")
+                renderFrames(8)
+                scene.findButton("Kickoff")
+                scene.findButton("Redzone")
+                assertFalse(hasText("Snap in 2s"))
+            } finally {
+                scene.close()
+            }
+            val reopened = ImageComposeScene(width = 360, height = 720) { App(enableSoundEffects = true) }
+            try {
+                repeat(90) { frame -> reopened.render(frame * 16_666_667L).close() }
+                assertEquals(ToggleableState.Off, reopened.findButton("Unmute game audio").config[SemanticsProperties.ToggleableState])
+            } finally {
+                reopened.close()
+            }
+        } finally {
+            preferences.remove(key)
+        }
+    }
 
     private fun save(image: Image, name: String) {
         image.encodeToData()?.let { File(reports, name).writeBytes(it.bytes) }
@@ -95,11 +206,11 @@ class FieldRenderingTest {
                     listOf(35, 150, 265).map { x -> bitmap.getColor(x, 629) }
                 }
             }
-            repeat(10) { renderFrame().close() }
-            scene.pressButton("Play")
+            repeat(90) { renderFrame().close() }
+            scene.pressButton("Kickoff")
             repeat(4) { renderFrame().close() }
             scene.pressButton("Start drive")
-            repeat(10) { renderFrame().close() }
+            repeat(4) { renderFrame().close() }
             renderFrame().use { save(it, "portrait-drive-start.png") }
 
             val neutralFills = buttonFills()
@@ -107,7 +218,7 @@ class FieldRenderingTest {
             val orange = GameColors.miamiOrange.toArgb()
             assertTrue(neutralFills.first() != orange)
             scene.pressButton("Juke left")
-            repeat(35) { renderFrame().close() }
+            repeat(24) { renderFrame().close() }
             assertEquals("Last used, ready", scene.findButton("Juke left").config[SemanticsProperties.StateDescription])
             assertEquals(listOf(orange, neutralFills[1], neutralFills[2]), buttonFills())
 
@@ -117,23 +228,26 @@ class FieldRenderingTest {
             assertEquals("Available after the current move", scene.findButton("Juke left").config[SemanticsProperties.StateDescription])
             renderFrame().use { save(it, "portrait-spin.png") }
 
-            repeat(35) { renderFrame().close() }
+            repeat(21) { renderFrame().close() }
+            val recoveredFills = buttonFills()
             assertEquals("Last used, ready", scene.findButton("Spin").config[SemanticsProperties.StateDescription])
             assertEquals("Ready", scene.findButton("Juke left").config[SemanticsProperties.StateDescription])
-            assertEquals(listOf(neutralFills[0], orange, neutralFills[2]), buttonFills())
+            assertEquals(listOf(neutralFills[0], orange, neutralFills[2]), recoveredFills)
+        } finally {
+            scene.close()
+        }
+
+        withKickoffDrive { scene, renderFrame ->
+            scene.pressButton("Spin")
+            repeat(32) { renderFrame().close() }
             scene.pressButton("Spin")
             repeat(4) { renderFrame().close() }
             assertEquals("Active", scene.findButton("Spin").config[SemanticsProperties.StateDescription])
-        } finally {
-            scene.close()
         }
     }
 
     @Test
     fun aHeldDragKeepsSteeringAndAFlickGlidesBriefly() {
-        val scene = ImageComposeScene(width = 360, height = 720) { App() }
-        var frame = 0
-        fun renderFrame() = scene.render(frame++ * 16_666_667L)
         fun runnerX(image: Image) = Bitmap.makeFromImage(image).use { bitmap ->
             val orangePixels = (547..579).flatMap { y ->
                 (84..290).filter { x -> bitmap.getColor(x, y) == GameColors.miamiJersey.toArgb() }
@@ -141,13 +255,8 @@ class FieldRenderingTest {
             assertTrue(orangePixels.isNotEmpty(), "Expected the orange runner near the start of the field")
             orangePixels.average()
         }
-        try {
-            repeat(10) { renderFrame().close() }
-            scene.pressButton("Play")
-            repeat(4) { renderFrame().close() }
-            scene.pressButton("Start drive")
-            repeat(10) { renderFrame().close() }
 
+        withKickoffDrive { scene, renderFrame ->
             val start = renderFrame().use { runnerX(it) }
             val tap = Offset(240f, 350f)
             scene.sendPointerEvent(PointerEventType.Press, tap, timeMillis = 900, type = PointerType.Touch)
@@ -173,7 +282,10 @@ class FieldRenderingTest {
             assertTrue(afterReverse - afterBrake in 0.0..7.0, "A slow release should stop promptly")
             repeat(12) { renderFrame().close() }
             assertEquals(afterBrake, renderFrame().use { runnerX(it) }, absoluteTolerance = 1.0)
+        }
 
+        // Start the flick on a fresh drive so the defense does not end the gesture check.
+        withKickoffDrive { scene, renderFrame ->
             scene.sendPointerEvent(PointerEventType.Press, Offset(110f, 350f), timeMillis = 1700, type = PointerType.Touch)
             scene.sendPointerEvent(PointerEventType.Move, Offset(142f, 350f), timeMillis = 1718, type = PointerType.Touch)
             renderFrame().close()
@@ -183,6 +295,20 @@ class FieldRenderingTest {
             repeat(30) { renderFrame().close() }
             val afterGlide = renderFrame().use { runnerX(it) }
             assertTrue(afterGlide - atRelease in 19.0..39.0, "Expected a short rightward glide, got ${afterGlide - atRelease} pixels")
+        }
+    }
+
+    private fun withKickoffDrive(check: (ImageComposeScene, () -> Image) -> Unit) {
+        val scene = ImageComposeScene(width = 360, height = 720) { App() }
+        var frame = 0
+        fun renderFrame() = scene.render(frame++ * 16_666_667L)
+        try {
+            repeat(90) { renderFrame().close() }
+            scene.pressButton("Kickoff")
+            repeat(4) { renderFrame().close() }
+            scene.pressButton("Start drive")
+            repeat(10) { renderFrame().close() }
+            check(scene, ::renderFrame)
         } finally {
             scene.close()
         }
@@ -196,7 +322,7 @@ class FieldRenderingTest {
             fun renderFrame() = scene.render(frame++ * 16_666_667L)
             repeat(190) { renderFrame().close() }
             renderFrame().use { save(it, "landscape-kickoff.png") }
-            scene.pressButton("Play")
+            scene.pressButton("Kickoff")
             repeat(4) { renderFrame().close() }
             renderFrame().use { save(it, "landscape-drive-home.png") }
             scene.pressButton("Start drive")
@@ -211,7 +337,9 @@ class FieldRenderingTest {
             val movement = firstYardLine(after, startY = firstLine + 1) - firstLine
             save(after, "scroll-after.png")
             after.close()
-            assertTrue(movement in 28..36, "Expected about 32 pixels of scrolling; got $movement")
+            assertTrue(movement in 44..52, "Expected about 48 pixels of scrolling; got $movement")
+            repeat(160) { renderFrame().close() }
+            scene.findButton("Try again")
         } finally { scene.close() }
     }
 
@@ -223,7 +351,7 @@ class FieldRenderingTest {
             fun renderFrame() = scene.render(frame++ * 16_666_667L)
             repeat(190) { renderFrame().close() }
             renderFrame().use { save(it, "portrait-kickoff.png") }
-            for (button in listOf("How to play", "Title screen", "How to play")) {
+            for (button in listOf("How to play", "Home", "How to play")) {
                 scene.pressButton(button)
                 repeat(4) { renderFrame().close() }
             }
@@ -254,7 +382,7 @@ class FieldRenderingTest {
             assertTrue(startingDefenders.isNotEmpty() && chasingDefenders.isNotEmpty())
             assertTrue(chasingDefenders.map { it.second }.average() > startingDefenders.map { it.second }.average() + 15)
             renderFrame().use { save(it, "portrait-playbook-chase.png") }
-            for (button in listOf("Back", "Next", "Next", "Choose difficulty")) {
+            for (button in listOf("Back", "Next", "Next", "Home", "Kickoff")) {
                 scene.pressButton(button)
                 repeat(4) { renderFrame().close() }
             }
@@ -327,9 +455,9 @@ class FieldRenderingTest {
         try {
             var frame = 0
             fun renderFrame() = scene.render(frame++ * 16_666_667L)
-            repeat(6) { renderFrame().close() }
+            repeat(90) { renderFrame().close() }
             assertEquals(false, darkSystemBarIcons)
-            scene.pressButton("Play")
+            scene.pressButton("Kickoff")
             repeat(4) { renderFrame().close() }
             scene.pressButton("Hard")
 
@@ -363,8 +491,8 @@ class FieldRenderingTest {
         try {
             var frame = 0
             fun renderFrame() = scene.render(frame++ * 16_666_667L)
-            repeat(6) { renderFrame().close() }
-            scene.pressButton("Play")
+            repeat(90) { renderFrame().close() }
+            scene.pressButton("Kickoff")
             repeat(6) { renderFrame().close() }
 
             val scrollBy = scene.nodes().firstNotNullOf {
@@ -389,7 +517,7 @@ class FieldRenderingTest {
 
     @Test
     fun eachDifficultyStartsTheSelectedDriveAndKeepsItOnRetry() {
-        for (difficulty in listOf("Easy", "Medium", "Hard")) {
+        for (difficulty in listOf("Easy", "Medium", "Hard", "Extreme")) {
             val scene = ImageComposeScene(width = 360, height = 720) { App() }
             try {
                 var frame = 0
@@ -398,11 +526,12 @@ class FieldRenderingTest {
                     val labels = scene.nodes().flatMap { node ->
                         node.config.getOrNull(SemanticsProperties.Text).orEmpty().asSequence()
                     }.map { it.text }.toSet()
-                    assertTrue(difficulty in labels && "2 DEFENDERS" in labels)
+                    assertTrue(difficulty in labels)
+                    assertTrue(labels.none { it.endsWith(" DEFENDERS") })
                 }
 
-                repeat(6) { renderFrame().close() }
-                scene.pressButton("Play")
+                repeat(90) { renderFrame().close() }
+                scene.pressButton("Kickoff")
                 repeat(4) { renderFrame().close() }
                 scene.pressButton(difficulty)
                 repeat(4) { renderFrame().close() }
@@ -411,11 +540,14 @@ class FieldRenderingTest {
                 assertDrive()
 
                 val anchor = Offset(180f, 410f)
-                val steerUpfield = Offset(180f, 330f)
+                val steerLeft = anchor - Offset(90f, 0f)
+                val steerUpfield = anchor - Offset(0f, 80f)
                 scene.sendPointerEvent(PointerEventType.Press, anchor, timeMillis = 1000, type = PointerType.Touch)
-                scene.sendPointerEvent(PointerEventType.Move, steerUpfield, timeMillis = 1200, type = PointerType.Touch)
-                repeat(150) { renderFrame().close() }
-                scene.sendPointerEvent(PointerEventType.Release, steerUpfield, timeMillis = 3700, type = PointerType.Touch)
+                scene.sendPointerEvent(PointerEventType.Move, steerLeft, timeMillis = 1200, type = PointerType.Touch)
+                repeat(22) { renderFrame().close() }
+                scene.sendPointerEvent(PointerEventType.Move, steerUpfield, timeMillis = 1550, type = PointerType.Touch)
+                repeat(210) { renderFrame().close() }
+                scene.sendPointerEvent(PointerEventType.Release, steerUpfield, timeMillis = 5050, type = PointerType.Touch)
                 if (difficulty == "Hard") renderFrame().use { save(it, "portrait-drive-result.png") }
                 scene.pressButton("Try again")
                 repeat(4) { renderFrame().close() }
@@ -423,6 +555,84 @@ class FieldRenderingTest {
             } finally {
                 scene.close()
             }
+        }
+    }
+
+    @Test
+    fun redZoneOpensTheDifficultyPickerBeforeStartingTheChallenge() {
+        val scene = ImageComposeScene(width = 390, height = 800) { App() }
+        try {
+            var frame = 0L
+            fun renderFrames(count: Int) = repeat(count) {
+                scene.render(frame++ * 16_666_667L).close()
+            }
+            fun hasText(text: String) = scene.nodes().any { node ->
+                node.config.getOrNull(SemanticsProperties.Text)?.any { it.text == text } == true
+            }
+
+            renderFrames(90)
+            val kickoff = scene.findButton("Kickoff").boundsInRoot
+            val redZone = scene.findButton("Redzone").boundsInRoot
+            assertEquals(kickoff.top, redZone.top)
+            assertTrue(kickoff.right < redZone.left)
+            scene.pressButton("Redzone")
+            renderFrames(5)
+            scene.pressButton("Extreme")
+            renderFrames(5)
+            assertEquals(true, scene.findButton("Extreme").config[SemanticsProperties.Selected])
+            scene.pressButton("Start challenge")
+            renderFrames(10)
+            assertTrue(hasText("Extreme"))
+            assertTrue(hasText("Attempt 1 of 3"))
+            assertTrue(hasText("Snap in 2s"))
+            assertTrue(scene.nodes().none { node ->
+                node.config.getOrNull(SemanticsProperties.Text)?.any { it.text.endsWith(" DEFENDERS") } == true
+            })
+            assertTrue(scene.nodes().any { node ->
+                node.config.getOrNull(SemanticsProperties.ContentDescription)?.contains("35 yards to goal") == true
+            })
+            renderFrames(60)
+            assertTrue(hasText("Snap in 1s"))
+            renderFrames(60)
+            assertTrue(!hasText("Snap in 1s"))
+        } finally {
+            scene.close()
+        }
+    }
+
+    @Test
+    fun rushingDefendersWidenAndTurnTowardTheRunnerOnlyWhilePassing() {
+        val scene = ImageComposeScene(width = 200, height = 300) {
+            Canvas(Modifier.fillMaxSize()) {
+                drawDefender(PlayerUi(Offset(100f, 44f), 22f))
+                drawDefender(PlayerUi(Offset(100f, 112f), 22f), Offset(340f, 112f), rushesDownfield = true)
+                drawDefender(PlayerUi(Offset(100f, 180f), 22f), Offset(150f, 180f), rushesDownfield = true)
+                drawDefender(PlayerUi(Offset(100f, 248f), 22f), Offset(150f, 168f), rushesDownfield = true)
+            }
+        }
+        try {
+            scene.render(0).use { rendered ->
+                save(rendered, "defender-passing-poses.png")
+                Bitmap.makeFromImage(rendered).use { bitmap ->
+                    fun matchingColumns(centerY: Int, color: Int): List<Int> =
+                        (centerY - 30..centerY + 30).flatMap { y ->
+                            (60..140).filter { x -> bitmap.getColor(x, y) == color }
+                        }
+
+                    fun jerseyWidth(y: Int): Int {
+                        val columns = matchingColumns(y, GameColors.daytonaJersey.toArgb())
+                        return columns.max() - columns.min()
+                    }
+
+                    fun helmetCenter(y: Int): Double = matchingColumns(y, GameColors.daytonaHelmet.toArgb()).average()
+
+                    assertTrue(jerseyWidth(112) > jerseyWidth(44))
+                    assertTrue(helmetCenter(180) > helmetCenter(112) + 3)
+                    assertEquals(helmetCenter(112), helmetCenter(248), absoluteTolerance = 0.5)
+                }
+            }
+        } finally {
+            scene.close()
         }
     }
 
@@ -457,7 +667,7 @@ class FieldRenderingTest {
                 save(rendered, "defender-pressure.png")
                 Bitmap.makeFromImage(rendered).use { bitmap ->
                     state.defenders.drop(1).forEach { defender ->
-                        val center = state.camera.worldToScreen(defender.position) + FieldVector(12f, 45f)
+                        val center = state.camera.worldToScreen(defender.position) + FieldVector(6f, 45f)
                         val left = (center.x.toInt() - 20).coerceAtLeast(0)
                         val top = (center.y.toInt() - 20).coerceAtLeast(0)
                         assertTrue((top..top + 40).any { y -> (left..left + 40).any { x ->
