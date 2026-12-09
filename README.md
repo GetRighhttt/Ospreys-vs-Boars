@@ -29,6 +29,10 @@ Captured on an iPhone 17 Pro.
   Move back to where you started the drag or release to stop.
 - Steer with WASD or the arrow keys. Press Q or E to juke and Space to spin.
 
+Open **…** during Kickoff or Redzone to pause the match. In Settings, you can
+toggle sound effects or choose between the thumbstick and field drag on touch
+devices. Close Settings to resume, or choose **Leave match** to return to Home.
+
 ## Run locally
 
 - On Android, run the `androidApp` configuration in Android Studio.
