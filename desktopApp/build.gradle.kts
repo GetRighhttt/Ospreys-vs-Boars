@@ -56,7 +56,7 @@ compose.desktop {
 
             targetFormats(TargetFormat.Pkg)
             packageName = "Ospreys vs Boars"
-            packageVersion = "1.0.0"
+            packageVersion = "2.0.0"
             vendor = "Stefan Bayne"
             copyright = "Copyright © 2026 Stefan Bayne"
             modules("java.desktop", "java.prefs", "jdk.unsupported")
@@ -66,7 +66,7 @@ compose.desktop {
                 bundleID = "com.stefan.floridaclassic"
                 appCategory = "public.app-category.sports-games"
                 minimumSystemVersion = "13.0"
-                packageBuildVersion = providers.gradleProperty("macBuildNumber").getOrElse("1")
+                packageBuildVersion = providers.gradleProperty("macBuildNumber").getOrElse("2")
                 iconFile.set(project.file("packaging/macos/app-icon.icns"))
 
                 if (storeBuild) {

@@ -23,8 +23,7 @@ internal data class DriveDifficultyUi(
     val yardsBetweenWaves: Int,
     val pressure: Int,
     val kickoffDefenders: Int,
-    val redZoneTiers: Int,
-    val redZoneStartingYards: Int,
+    val redZoneWaves: Int,
     val rushDurationMillis: Int,
     val record: Record? = null,
 ) {

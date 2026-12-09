@@ -21,6 +21,7 @@ object GameColors {
 
     val footballLeather = Color(0xFF854425)
     val background = Color(0xFF07160D)
+    internal val tunnelBackground = Color(0xFF070805)
     val arenaSurface = Color(0xFF184930)
     val turfBand = Color(0xFF1C5237)
     val endZoneDeepGreen = Color(0xFF00512F)

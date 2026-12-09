@@ -132,8 +132,7 @@ internal class KickoffViewModel(
                 yardsBetweenWaves = difficulty.yardsBetweenWaves,
                 pressure = difficulty.ordinal + 1,
                 kickoffDefenders = difficulty.kickoffDefenders,
-                redZoneTiers = difficulty.redZoneTiers,
-                redZoneStartingYards = difficulty.redZoneStartingYards,
+                redZoneWaves = difficulty.redZoneWaves,
                 rushDurationMillis = (previewRushDistanceDp / difficulty.defenderSpeedDp * 1000).toInt(),
             )
         }

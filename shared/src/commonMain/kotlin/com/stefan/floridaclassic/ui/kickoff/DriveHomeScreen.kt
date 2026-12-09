@@ -58,7 +58,7 @@ import com.stefan.floridaclassic.resources.drive_matchup
 import com.stefan.floridaclassic.resources.home
 import com.stefan.floridaclassic.resources.how_to_play
 import com.stefan.floridaclassic.resources.red_zone_drive_length
-import com.stefan.floridaclassic.resources.red_zone_formation
+import com.stefan.floridaclassic.resources.red_zone_waves
 import com.stefan.floridaclassic.resources.start_challenge
 import com.stefan.floridaclassic.resources.start_drive
 import com.stefan.floridaclassic.resources.team_daytona
@@ -214,7 +214,7 @@ private fun MatchupPanel(
                     )
                     BasicText(
                         if (redZoneChallenge) {
-                            stringResource(Res.string.red_zone_drive_length, selected.redZoneStartingYards)
+                            stringResource(Res.string.red_zone_drive_length, DriveDifficulty.RED_ZONE_STARTING_YARDS)
                         } else stringResource(Res.string.drive_length),
                         style = TextStyle(
                             color = GameColors.fieldLine, fontSize = 13.sp,
@@ -231,7 +231,7 @@ private fun MatchupPanel(
             horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             BasicText(
-                if (redZoneChallenge) stringResource(Res.string.red_zone_formation, selected.redZoneTiers)
+                if (redZoneChallenge) stringResource(Res.string.red_zone_waves, selected.redZoneWaves)
                 else stringResource(Res.string.defensive_rush),
                 Modifier.weight(1f),
                 style = TextStyle(color = GameColors.cream, fontSize = 13.sp, fontWeight = FontWeight.SemiBold),

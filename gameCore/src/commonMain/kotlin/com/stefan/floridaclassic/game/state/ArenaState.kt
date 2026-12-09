@@ -52,13 +52,14 @@ class ArenaState(
     }
 
     private val redZoneChallenge = redZoneDifficulty != null
-    private val redZoneStartingYards = redZoneDifficulty?.redZoneStartingYards?.toFloat()
+    private val redZoneStartingYards = redZoneDifficulty?.let { DriveDifficulty.RED_ZONE_STARTING_YARDS.toFloat() }
     private var defenseHasStarted = !redZoneChallenge && defenderStartYards == 0f
     private var redZoneSnapDelayRemaining = RED_ZONE_SNAP_DELAY_SECONDS
     private val moves = RunnerMoves()
     private val knockbacks = DefenderKnockbacks()
     private val defenderRushes = mutableListOf<DefenderRush>()
     private var rushWaveOrder = emptyList<List<Float>>()
+    private var nextRedZoneWave = 1
 
     val activeMove: ActiveRunnerMove? get() = if (isRunning) moves.active else null
     val knockedBackDefenderIndices: Set<Int> get() = knockbacks.indices
@@ -161,11 +162,7 @@ class ArenaState(
             Player(FieldVector(size.width * lane, worldY), playerRadius).constrainedTo(camera.fieldSize)
 
         return if (redZoneDifficulty != null) {
-            redZoneLanes.take(redZoneDifficulty.redZoneTiers).flatMapIndexed { index, lanes ->
-                val yards = redZoneDifficulty.redZoneStartingYards - (index + 1) * redZoneTierSpacing
-                val worldY = camera.worldYAtYardsToGoal(yards.toFloat())
-                lanes.map { lane -> defender(lane, worldY) }
-            }
+            redZoneWave(0, camera.worldYAtYardsToGoal(RED_ZONE_FIRST_WAVE_YARDS))
         } else {
             val front = camera.offsetY + size.height * 0.15f
             val deep = camera.offsetY + size.height * 0.06f
@@ -219,6 +216,7 @@ class ArenaState(
         defenseHasStarted = !redZoneChallenge && defenderStartYards == 0f
         redZoneSnapDelayRemaining = RED_ZONE_SNAP_DELAY_SECONDS
         rushWaveOrder = emptyList()
+        nextRedZoneWave = 1
         runnerFacing = upfield
         moves.reset()
         knockbacks.clear()
@@ -416,14 +414,15 @@ class ArenaState(
 
     private class DefenderRush(val laneX: Float, var hasPassedRunner: Boolean = false)
 
-    /**
-     * The difficulty sets how many yards separate waves. The defender count
-     * records which waves arrived, so crossing the same line twice adds none.
-     */
+    /** Bring in each wave once as the runner advances. */
     private fun addDefendersForProgress() {
-        if (redZoneChallenge) return
         val runner = player ?: return
         val leadingEdge = runner.position.y - runner.radiusIn(size)
+        val redZoneWaves = redZoneDifficulty?.redZoneWaves
+        if (redZoneWaves != null) {
+            addRedZoneWave(runner, leadingEdge, redZoneWaves)
+            return
+        }
         val milestones = (yardsBetweenWaves until 100 step yardsBetweenWaves).count { yardsGained ->
             leadingEdge <= camera.worldYAtYardsToGoal((100 - yardsGained).toFloat())
         }
@@ -433,6 +432,28 @@ class ArenaState(
             defenders = defenders + incoming
             if (defendersAreObstacles) defenderRushes.addAll(incoming.map { DefenderRush(it.position.x) })
         }
+    }
+
+    private fun addRedZoneWave(runner: Player, leadingEdge: Float, waveCount: Int) {
+        if (nextRedZoneWave >= waveCount) return
+        val waveFraction = nextRedZoneWave.toFloat() / (waveCount - 1)
+        val releaseYards = DriveDifficulty.RED_ZONE_STARTING_YARDS -
+            (DriveDifficulty.RED_ZONE_STARTING_YARDS - RED_ZONE_LAST_RELEASE_YARDS) * waveFraction
+        if (leadingEdge > camera.worldYAtYardsToGoal(releaseYards)) return
+        val previousWaveStart = defenderRushes.size - redZoneLanes[nextRedZoneWave - 1].size
+        if ((previousWaveStart until defenderRushes.size).any { !defenderRushes[it].hasPassedRunner }) return
+
+        val entryYards = RED_ZONE_FIRST_WAVE_YARDS - (RED_ZONE_FIRST_WAVE_YARDS - 1f) * waveFraction
+        // A late wave still needs enough lead distance for the runner to react.
+        val entryY = minOf(camera.worldYAtYardsToGoal(entryYards), leadingEdge - 5f * runner.radiusIn(size))
+        val incoming = redZoneWave(nextRedZoneWave, entryY)
+        defenders = defenders + incoming
+        defenderRushes.addAll(incoming.map { DefenderRush(it.position.x) })
+        nextRedZoneWave += 1
+    }
+
+    private fun redZoneWave(wave: Int, worldY: Float): List<Player> = redZoneLanes[wave].map { lane ->
+        Player(FieldVector(size.width * lane, worldY), playerRadius).constrainedTo(camera.fieldSize)
     }
 
     private fun recordProgress() {
@@ -599,20 +620,26 @@ class ArenaState(
     companion object {
         fun redZone(playerRadius: Float, difficulty: DriveDifficulty = DriveDifficulty.Easy): ArenaState = ArenaState(
             playerRadius,
-            fieldScreens = 7f,
+            fieldScreens = 5f,
             followRunner = true,
             knockbackFieldScreens = 2.5f,
             extraEndZoneYards = 5f,
-            defenderStartYards = 100f - difficulty.redZoneStartingYards,
+            defenderStartYards = 100f - DriveDifficulty.RED_ZONE_STARTING_YARDS,
             redZoneDifficulty = difficulty,
             defendersAreObstacles = true,
             defenderCutSpeedRatio = difficulty.defenderCutSpeedRatio,
         )
 
-        private const val redZoneTierSpacing = 6
+        private const val RED_ZONE_FIRST_WAVE_YARDS = 20f
+        private const val RED_ZONE_LAST_RELEASE_YARDS = 9f
         private const val RED_ZONE_SNAP_DELAY_SECONDS = 2.0
         private val redZoneLanes = listOf(
-            listOf(0.25f, 0.75f), listOf(0.5f), listOf(0.33f, 0.67f), listOf(0.22f, 0.5f), listOf(0.5f, 0.78f),
+            listOf(0.24f, 0.58f),
+            listOf(0.42f, 0.76f),
+            listOf(0.20f, 0.80f),
+            listOf(0.25f, 0.56f),
+            listOf(0.44f, 0.75f),
+            listOf(0.22f, 0.78f),
         )
         private const val strikeReachDp = 4f
         private const val contactTolerance = 0.002f

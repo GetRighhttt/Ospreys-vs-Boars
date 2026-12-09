@@ -67,7 +67,7 @@ internal fun MatchupStrip() {
         )
         TeamLabel(stringResource(Res.string.team_miami), GameColors.arenaSurface)
         TeamLabel(stringResource(Res.string.team_daytona), GameColors.daytonaMaroon)
-        GameControls(GameColors.cream)
+        GameControls(GameColors.cream, inMatch = true)
     }
 }
 

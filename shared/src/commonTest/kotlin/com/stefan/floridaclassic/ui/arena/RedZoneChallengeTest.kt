@@ -34,8 +34,8 @@ class RedZoneChallengeTest {
         repeat(2) {
             viewModel.tick(Offset.Zero, 0.05f)
             assertEquals(it, snaps)
-            viewModel.tick(Offset(-1f, 0f), 0.33f)
-            viewModel.tick(Offset.Zero, 2f)
+            viewModel.tick(Offset(0f, -1f), 0.05f)
+            viewModel.tick(Offset.Zero, 3f)
             assertEquals(it + 1, snaps)
             assertEquals(ArenaUiState.Outcome.Tackled, viewModel.uiState.outcome)
             viewModel.retry()
@@ -66,8 +66,8 @@ class RedZoneChallengeTest {
         val viewModel = challenge(runningSpeed = 275f, defenderSpeed = 170f)
         val formation = viewModel.uiState.defenders
         val opening = assertNotNull(viewModel.uiState.redZone)
-        assertEquals(25, opening.startingYards)
-        assertEquals(25, viewModel.uiState.yardsToGoal)
+        assertEquals(35, opening.startingYards)
+        assertEquals(35, viewModel.uiState.yardsToGoal)
         val attemptLimit = opening.attemptLimit
         assertEquals(3, attemptLimit)
         repeat(attemptLimit) { index ->
@@ -75,9 +75,7 @@ class RedZoneChallengeTest {
             assertEquals(formation, viewModel.uiState.defenders)
             viewModel.retry()
             assertEquals(index + 1, assertNotNull(viewModel.uiState.redZone).attempt)
-            // Step into the outside Boar's lane, then let the rush reach the runner.
-            viewModel.tick(Offset(-1f, 0f), 0.33f)
-            viewModel.tick(Offset.Zero, 2f)
+            viewModel.tick(Offset.Zero, 5f)
             assertEquals(ArenaUiState.Outcome.Tackled, viewModel.uiState.outcome)
             viewModel.retry()
         }
@@ -92,7 +90,7 @@ class RedZoneChallengeTest {
     @Test
     fun touchdownEndsTheChallengeOnTheCurrentAttempt() {
         val viewModel = challenge(runningSpeed = 275f, defenderSpeed = 0f)
-        viewModel.tick(Offset(1f, 0f), 1f)
+        viewModel.tick(Offset(-1f, 0f), 0.65f)
         repeat(40) { viewModel.tick(Offset(0f, -1f), 0.1f) }
         assertEquals(ArenaUiState.Outcome.Touchdown, viewModel.uiState.outcome)
         assertEquals(1, assertNotNull(viewModel.uiState.redZone).attempt)

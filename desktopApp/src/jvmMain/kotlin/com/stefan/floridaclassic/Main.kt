@@ -33,6 +33,6 @@ fun main() = application {
         icon = appIcon,
         state = rememberWindowState(width = 960.dp, height = 640.dp),
     ) {
-        App(useKeyboardHints = true, enableSoundtrack = true, enableSoundEffects = true)
+        App(useKeyboardHints = true, enableSoundEffects = true)
     }
 }

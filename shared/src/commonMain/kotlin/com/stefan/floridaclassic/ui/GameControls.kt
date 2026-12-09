@@ -41,13 +41,13 @@ import org.jetbrains.compose.resources.stringResource
  * @since 2026-12-09
  */
 @Composable
-internal fun GameControls(ink: Color, modifier: Modifier = Modifier) {
+internal fun GameControls(ink: Color, modifier: Modifier = Modifier, inMatch: Boolean = false) {
     val audio = LocalSoundEffectsControl.current
     val settings = LocalGameSettings.current
     if (audio == null && settings == null) return
 
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
-        if (audio != null) {
+        if (audio != null && !inMatch) {
             val label = stringResource(if (audio.enabled) Res.string.mute_game_audio else Res.string.unmute_game_audio)
             GameControl(
                 label,
@@ -57,7 +57,11 @@ internal fun GameControls(ink: Color, modifier: Modifier = Modifier) {
         if (settings != null) {
             val label = stringResource(if (settings.open) Res.string.close_settings else Res.string.settings)
             GameControl(label, Modifier.clickable(role = Role.Button, onClick = settings.toggle)) {
-                if (settings.open) drawClose(ink) else drawSettings(ink)
+                when {
+                    settings.open -> drawClose(ink)
+                    inMatch -> drawMore(ink)
+                    else -> drawSettings(ink)
+                }
             }
         }
     }
@@ -109,6 +113,13 @@ private fun DrawScope.drawSettings(color: Color) {
         rotate(45f * index) {
             drawLine(color, Offset(12f * unit, 2.5f * unit), Offset(12f * unit, 5.2f * unit), 2.7f * unit, StrokeCap.Round)
         }
+    }
+}
+
+private fun DrawScope.drawMore(color: Color) {
+    val spacing = size.width / 4f
+    for (position in -1..1) {
+        drawCircle(color, radius = 2.dp.toPx(), center = center + Offset(position * spacing, 0f))
     }
 }
 

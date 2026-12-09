@@ -23,6 +23,6 @@ fun MainViewController() = ComposeUIViewController {
         else -> TouchSteering.Standard
     }
     CompositionLocalProvider(LocalTouchSteering provides steering) {
-        App(enableSoundtrack = true, enableSoundEffects = true)
+        App(enableSoundEffects = true)
     }
 }

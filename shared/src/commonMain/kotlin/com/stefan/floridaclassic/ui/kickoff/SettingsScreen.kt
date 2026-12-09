@@ -26,6 +26,7 @@ import com.stefan.floridaclassic.resources.about_the_game
 import com.stefan.floridaclassic.resources.game_description
 import com.stefan.floridaclassic.resources.kickoff
 import com.stefan.floridaclassic.resources.kickoff_description
+import com.stefan.floridaclassic.resources.leave_match
 import com.stefan.floridaclassic.resources.privacy_policy
 import com.stefan.floridaclassic.resources.redzone
 import com.stefan.floridaclassic.resources.redzone_description
@@ -33,13 +34,12 @@ import com.stefan.floridaclassic.resources.settings
 import com.stefan.floridaclassic.resources.steering_drag
 import com.stefan.floridaclassic.resources.steering_thumbstick
 import com.stefan.floridaclassic.resources.touch_controls
-import com.stefan.floridaclassic.ui.music.GameMusicToggle
 import com.stefan.floridaclassic.ui.theme.GameColors
 import com.stefan.floridaclassic.ui.theme.GameTypography
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * Shows the steering and music settings, game information, and privacy link. Steering choices go
+ * Shows the steering settings, game information, and privacy link. Steering choices go
  * back to the caller to be saved.
  *
  * @author Stefan Bayne
@@ -50,6 +50,7 @@ internal fun SettingsScreen(
     steering: TouchSteering,
     showTouchSettings: Boolean,
     onSteeringChange: (TouchSteering) -> Unit,
+    onLeaveMatch: (() -> Unit)? = null,
 ) {
     val uriHandler = LocalUriHandler.current
     Box(
@@ -65,6 +66,9 @@ internal fun SettingsScreen(
                 stringResource(Res.string.settings), Modifier.semantics { heading() },
                 style = TextStyle(color = GameColors.cream, fontSize = 34.sp, fontWeight = FontWeight.Black),
             )
+            if (onLeaveMatch != null) {
+                KickoffButton(stringResource(Res.string.leave_match), onLeaveMatch, primary = false)
+            }
             if (showTouchSettings) {
                 Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     SettingsHeading(stringResource(Res.string.touch_controls))
@@ -82,7 +86,6 @@ internal fun SettingsScreen(
                     }
                 }
             }
-            GameMusicToggle()
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 SettingsHeading(stringResource(Res.string.about_the_game))
                 SettingsCopy(stringResource(Res.string.game_description))

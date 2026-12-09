@@ -22,6 +22,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -51,7 +52,7 @@ import com.stefan.floridaclassic.ui.arena.ArenaViewModel
 import com.stefan.floridaclassic.ui.arena.RunnerMoveUi
 import com.stefan.floridaclassic.ui.arena.PlayDriveSounds
 import com.stefan.floridaclassic.ui.arena.Arena
-import com.stefan.floridaclassic.ui.intro.FootballOpening
+import com.stefan.floridaclassic.ui.intro.LaunchArtwork
 import com.stefan.floridaclassic.ui.kickoff.DriveMode
 import com.stefan.floridaclassic.ui.kickoff.KickoffScreen
 import com.stefan.floridaclassic.ui.kickoff.DriveHomeScreen
@@ -59,14 +60,14 @@ import com.stefan.floridaclassic.ui.kickoff.GameScreen
 import com.stefan.floridaclassic.ui.kickoff.KickoffViewModel
 import com.stefan.floridaclassic.ui.kickoff.PlaybookScreen
 import com.stefan.floridaclassic.ui.kickoff.SettingsScreen
-import com.stefan.floridaclassic.ui.music.LocalGameMusic
-import com.stefan.floridaclassic.ui.music.rememberGameMusic
 import com.stefan.floridaclassic.ui.sound.LocalGameSounds
 import com.stefan.floridaclassic.ui.sound.LocalSoundEffectsControl
 import com.stefan.floridaclassic.ui.sound.rememberGameSounds
 import com.stefan.floridaclassic.ui.theme.GameColors
 import com.stefan.floridaclassic.ui.theme.GameTheme
 import com.stefan.floridaclassic.ui.theme.LocalGameColors
+
+internal val LocalGameActive = staticCompositionLocalOf { true }
 
 /**
  * Connects input, frame timing, and arena state for the runner and chasing defenders.
@@ -78,18 +79,16 @@ import com.stefan.floridaclassic.ui.theme.LocalGameColors
 @Composable
 fun App(
     useKeyboardHints: Boolean = false,
-    enableSoundtrack: Boolean = false,
     enableSoundEffects: Boolean = false,
     onDarkSystemBarIcons: (Boolean) -> Unit = {},
 ) = GameTheme {
-    GameScreenContent(useKeyboardHints, enableSoundtrack, enableSoundEffects, onDarkSystemBarIcons)
+    GameScreenContent(useKeyboardHints, enableSoundEffects, onDarkSystemBarIcons)
 }
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun GameScreenContent(
     useKeyboardHints: Boolean,
-    enableSoundtrack: Boolean,
     enableSoundEffects: Boolean,
     onDarkSystemBarIcons: (Boolean) -> Unit,
 ) {
@@ -105,9 +104,13 @@ private fun GameScreenContent(
     }
     var settingsOpen by rememberSaveable { mutableStateOf(false) }
     val effects = if (enableSoundEffects) rememberGameSounds(storage) else null
-    val music = if (enableSoundtrack) rememberGameMusic(audioEnabled = effects?.enabled != false) else null
+    val gameActive = LocalGameActive.current
     val focused = LocalWindowInfo.current.isWindowFocused
-    val playingSounds = effects?.takeIf { it.enabled && focused && !settingsOpen }
+    val allowGameSounds = gameActive && focused && !settingsOpen
+    val playingSounds = effects?.takeIf { it.enabled && allowGameSounds }
+    LaunchedEffect(effects, allowGameSounds) {
+        if (!allowGameSounds) effects?.stop()
+    }
     val settingsAction = remember(settingsOpen) { GameSettingsAction(settingsOpen) { settingsOpen = !settingsOpen } }
     val focusManager = LocalFocusManager.current
     LaunchedEffect(settingsOpen) {
@@ -119,22 +122,26 @@ private fun GameScreenContent(
     SideEffect { onDarkSystemBarIcons(darkSystemBarIcons) }
     CompositionLocalProvider(
         LocalTouchSteering provides (kickoff.steering ?: defaultSteering),
-        LocalGameMusic provides music,
         LocalSoundEffectsControl provides effects,
         LocalGameSounds provides playingSounds,
         LocalGameSettings provides settingsAction,
     ) {
         Box(Modifier.fillMaxSize()) {
             val inDrive = kickoff.screen == GameScreen.Drive
+            val inOpening = kickoff.screen == GameScreen.Splash || kickoff.screen == GameScreen.Intro
             val contentModifier = if (settingsOpen) {
                 Modifier.focusProperties { canFocus = false }.clearAndSetSemantics { hideFromAccessibility() }
             } else Modifier
-            val toolbarBackground = if (onDifficulty) colors.background else GameColors.background
+            val toolbarBackground = when {
+                onDifficulty -> colors.background
+                inOpening || kickoff.screen == GameScreen.Home -> GameColors.tunnelBackground
+                else -> GameColors.background
+            }
             Column(
                 Modifier.fillMaxSize().then(contentModifier).background(toolbarBackground)
-                    .then(if (inDrive) Modifier else Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top))),
+                    .then(if (inDrive || inOpening) Modifier else Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top))),
             ) {
-                if (!inDrive && !onDifficulty) MenuControlBar()
+                if (!inDrive && !onDifficulty && !inOpening) MenuControlBar()
                 Box(Modifier.weight(1f)) {
                     GameScreenContent(kickoff, personalBests, placements, useKeyboardHints, settingsOpen)
                 }
@@ -156,6 +163,12 @@ private fun GameScreenContent(
                         steering = LocalTouchSteering.current,
                         showTouchSettings = !useKeyboardHints,
                         onSteeringChange = kickoff::selectSteering,
+                        onLeaveMatch = if (inDrive) {
+                            {
+                                settingsOpen = false
+                                kickoff.showHome()
+                            }
+                        } else null,
                     )
                 }
             }
@@ -186,7 +199,7 @@ private fun GameScreenContent(
     BackHandler(enabled = !settingsOpen && kickoff.screen == GameScreen.Difficulty, onBack = kickoff::showHome)
     BackHandler(enabled = !settingsOpen && kickoff.screen == GameScreen.Drive, onBack = kickoff::showDifficulty)
     when (kickoff.screen) {
-        GameScreen.Splash, GameScreen.Intro -> FootballOpening(
+        GameScreen.Splash, GameScreen.Intro -> LaunchArtwork(
             isSplash = kickoff.screen == GameScreen.Splash,
             onSplashFinished = kickoff::finishSplash,
             onBegin = kickoff::beginWalkthrough,
@@ -216,7 +229,7 @@ private fun GameScreenContent(
                 personalBests = personalBests,
                 placements = placements,
                 redZoneChallenge = kickoff.mode == DriveMode.RedZone,
-                paused = settingsOpen,
+                paused = settingsOpen || !LocalGameActive.current,
                 onChooseDifficulty = kickoff::showDifficulty,
                 onNext = if (kickoff.canAdvanceDifficulty) kickoff::advanceDifficulty else null,
             )
@@ -237,8 +250,9 @@ private fun Drive(
     val playerRadius = with(LocalDensity.current) { 18.dp.toPx() }
     val pixelsPerDp = LocalDensity.current.density
     val runningSpeed = with(LocalDensity.current) { 275.dp.toPx() }
-    val scrollSpeed = with(LocalDensity.current) { 32.dp.toPx() }
-    val defenderSpeed = with(LocalDensity.current) { difficulty.defenderSpeedDp.dp.toPx() }
+    val scrollSpeed = with(LocalDensity.current) { 48.dp.toPx() }
+    val defenderSpeedDp = if (redZoneChallenge) difficulty.redZoneDefenderSpeedDp else difficulty.defenderSpeedDp
+    val defenderSpeed = with(LocalDensity.current) { defenderSpeedDp.dp.toPx() }
     val sounds by rememberUpdatedState(LocalGameSounds.current)
     val viewModel = remember(playerRadius, runningSpeed, defenderSpeed, scrollSpeed) {
         ArenaViewModel(

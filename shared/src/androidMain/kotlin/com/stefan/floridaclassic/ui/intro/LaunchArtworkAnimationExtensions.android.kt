@@ -6,4 +6,4 @@ package com.stefan.floridaclassic.ui.intro
  * @author Stefan Bayne
  * @since 2026-12-09
  */
-internal actual fun reduceFootballOpeningMotion(): Boolean = false
+internal actual fun reduceOpeningMotion(): Boolean = false

@@ -6,10 +6,10 @@ sideways cut and Spin to break through a head-on defender.
 ## From touch to movement
 
 The steering bubble measures travel from where the thumb touches it. The first
-10% of its 44 dp travel is neutral. Farther travel builds speed up to
+0.5 dp of its 44 dp travel is neutral. Farther travel builds speed up to
 275 dp per second. Spin reads the latest thumb direction when you tap it,
 even while the runner is still turning. On desktop, the mouse can steer
-by dragging on the field. That drag uses a 6 dp dead zone and 68 dp of travel.
+by dragging on the field. That drag uses a 0.5 dp dead zone and 68 dp of travel.
 
 The field-drag touch handler can add a short glide based on release speed.
 The steering bubble returns to neutral on release.

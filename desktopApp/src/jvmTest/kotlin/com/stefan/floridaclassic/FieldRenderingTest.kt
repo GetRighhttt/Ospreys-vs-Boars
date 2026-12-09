@@ -32,6 +32,7 @@ import com.stefan.floridaclassic.ui.arena.Arena
 import com.stefan.floridaclassic.ui.arena.ArenaUiState.PlayerUi
 import com.stefan.floridaclassic.ui.theme.GameColors
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Density
 import com.stefan.floridaclassic.game.rendering.drawDefender
@@ -64,17 +65,17 @@ class FieldRenderingTest {
     }
 
     @Test
-    fun opensWithFootballThenOffersTheWalkthroughOnceAndRestoresSettings() {
+    fun opensWithLaunchArtworkThenOffersTheWalkthroughOnceAndRestoresSettings() {
         preferences.remove("playbook_seen")
         fun withLaunch(check: (ImageComposeScene, () -> Image) -> Unit) {
             val scene = ImageComposeScene(width = 390, height = 800) { App() }
             try {
                 var frame = 0L
                 fun renderFrame() = scene.render(frame++ * 16_666_667L)
-                renderFrame().use { save(it, "portrait-football-splash.png") }
-                scene.findButton("Settings")
+                renderFrame().use { save(it, "portrait-launch-splash.png") }
                 assertTrue(scene.nodes().none { node ->
-                    node.config.getOrNull(SemanticsProperties.Text)?.any { it.text == "Begin" } == true
+                    node.config.getOrNull(SemanticsProperties.Text)?.any { it.text == "Begin" } == true ||
+                        node.config.getOrNull(SemanticsProperties.ContentDescription)?.contains("Settings") == true
                 })
                 repeat(90) { renderFrame().close() }
                 check(scene, ::renderFrame)
@@ -84,7 +85,7 @@ class FieldRenderingTest {
         }
 
         withLaunch { scene, renderFrame ->
-            renderFrame().use { save(it, "portrait-football-intro.png") }
+            renderFrame().use { save(it, "portrait-launch-intro.png") }
             scene.pressButton("Begin")
             repeat(4) { renderFrame().close() }
             scene.pressButton("Skip intro")
@@ -109,12 +110,10 @@ class FieldRenderingTest {
     @Test
     fun settingsPausesTheDriveAndTheSoundChoiceSurvivesALaunch() {
         val key = "sound_effects_enabled"
-        val musicKey = "music_enabled"
         preferences.remove(key)
-        preferences.remove(musicKey)
         try {
             val scene = ImageComposeScene(width = 360, height = 720) {
-                App(enableSoundtrack = true, enableSoundEffects = true)
+                App(enableSoundEffects = true)
             }
             try {
                 var frame = 0L
@@ -136,27 +135,29 @@ class FieldRenderingTest {
                 scene.pressButton("Settings")
                 renderFrames(240)
                 assertEquals(ToggleableState.Off, scene.findButton("Unmute game audio").config[SemanticsProperties.ToggleableState])
-                assertEquals(ToggleableState.On, scene.findButton("Music").config[SemanticsProperties.ToggleableState])
-                scene.pressButton("Music")
-                renderFrames(2)
-                assertEquals(ToggleableState.Off, scene.findButton("Music").config[SemanticsProperties.ToggleableState])
-                assertEquals(false, preferences.getBoolean(musicKey, true))
+                assertFalse(hasText("Music"))
                 scene.pressButton("Close settings")
                 renderFrames(8)
                 assertTrue(hasText("Snap in 2s"))
+                scene.pressButton("Settings")
+                renderFrames(4)
+                scene.pressButton("Leave match")
+                renderFrames(8)
+                scene.findButton("Kickoff")
+                scene.findButton("Redzone")
+                assertFalse(hasText("Snap in 2s"))
             } finally {
                 scene.close()
             }
             val reopened = ImageComposeScene(width = 360, height = 720) { App(enableSoundEffects = true) }
             try {
-                reopened.render(0).close()
+                repeat(90) { frame -> reopened.render(frame * 16_666_667L).close() }
                 assertEquals(ToggleableState.Off, reopened.findButton("Unmute game audio").config[SemanticsProperties.ToggleableState])
             } finally {
                 reopened.close()
             }
         } finally {
             preferences.remove(key)
-            preferences.remove(musicKey)
         }
     }
 
@@ -209,7 +210,7 @@ class FieldRenderingTest {
             scene.pressButton("Kickoff")
             repeat(4) { renderFrame().close() }
             scene.pressButton("Start drive")
-            repeat(10) { renderFrame().close() }
+            repeat(4) { renderFrame().close() }
             renderFrame().use { save(it, "portrait-drive-start.png") }
 
             val neutralFills = buttonFills()
@@ -227,10 +228,11 @@ class FieldRenderingTest {
             assertEquals("Available after the current move", scene.findButton("Juke left").config[SemanticsProperties.StateDescription])
             renderFrame().use { save(it, "portrait-spin.png") }
 
-            repeat(22) { renderFrame().close() }
+            repeat(21) { renderFrame().close() }
+            val recoveredFills = buttonFills()
             assertEquals("Last used, ready", scene.findButton("Spin").config[SemanticsProperties.StateDescription])
             assertEquals("Ready", scene.findButton("Juke left").config[SemanticsProperties.StateDescription])
-            assertEquals(listOf(neutralFills[0], orange, neutralFills[2]), buttonFills())
+            assertEquals(listOf(neutralFills[0], orange, neutralFills[2]), recoveredFills)
         } finally {
             scene.close()
         }
@@ -335,7 +337,7 @@ class FieldRenderingTest {
             val movement = firstYardLine(after, startY = firstLine + 1) - firstLine
             save(after, "scroll-after.png")
             after.close()
-            assertTrue(movement in 28..36, "Expected about 32 pixels of scrolling; got $movement")
+            assertTrue(movement in 44..52, "Expected about 48 pixels of scrolling; got $movement")
             repeat(160) { renderFrame().close() }
             scene.findButton("Try again")
         } finally { scene.close() }

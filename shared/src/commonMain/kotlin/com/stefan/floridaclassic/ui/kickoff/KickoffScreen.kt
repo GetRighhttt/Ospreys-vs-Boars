@@ -63,7 +63,7 @@ internal fun KickoffScreen(
     LaunchedEffect(Unit) {
         tunnelScale.playTunnelEntrance()
     }
-    val shadow = GameColors.background
+    val shadow = GameColors.tunnelBackground
     val wordmark = stringResource(Res.string.title_wordmark)
     val accentStart = wordmark.indexOf('\n') + 1
 
@@ -100,8 +100,8 @@ internal fun KickoffScreen(
                 0.24f to shadow, 0.49f to shadow.copy(alpha = 0.74f),
                 0.70f to Color.Transparent,
             ) else Brush.verticalGradient(
-                0.35f to Color.Transparent, 0.61f to shadow.copy(alpha = 0.88f),
-                0.78f to shadow,
+                0f to shadow, 0.08f to Color.Transparent, 0.35f to Color.Transparent,
+                0.61f to shadow.copy(alpha = 0.88f), 0.78f to shadow,
             ),
         ))
         Column(

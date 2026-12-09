@@ -7,9 +7,9 @@ fictional. Choose a mode on Home, then pick Easy, Medium, Hard, or Extreme.
 - **Kickoff** is the 100-yard drive. Higher difficulties bring faster, more
   frequent rushes from upfield. Your best yardage and touchdown count
   are saved on the device for each difficulty.
-- **Redzone** gives you three attempts to score. Easy, Medium, Hard, and
-  Extreme start 20, 25, 30, and 35 yards out with two, three, four, and five
-  defensive tiers, respectively.
+- **Redzone** gives you three attempts from the 35-yard line. The first
+  defenders line up at the 20. Easy, Medium, Hard, and Extreme send three
+  through six waves as you advance.
 
 ## Gameplay preview
 

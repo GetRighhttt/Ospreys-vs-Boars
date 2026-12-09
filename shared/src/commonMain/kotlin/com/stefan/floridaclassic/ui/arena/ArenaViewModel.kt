@@ -123,7 +123,7 @@ internal class ArenaViewModel(
 
     /** Measures yards from the starting line. Only touchdowns qualify for Redzone standings. */
     private fun finishResult(): DriveResultUi {
-        val startingYards = if (redZoneChallenge) difficulty.redZoneStartingYards else 100
+        val startingYards = if (redZoneChallenge) DriveDifficulty.RED_ZONE_STARTING_YARDS else 100
         val touchdown = arena.status == RunStatus.Touchdown
         val yards = if (touchdown) startingYards else {
             (arena.farthestYardsGained - (100 - startingYards)).coerceIn(0, startingYards)
@@ -141,7 +141,7 @@ internal class ArenaViewModel(
                 redZoneAttempt,
                 RED_ZONE_ATTEMPTS,
                 secondsUntilSnap = arena.secondsUntilRedZoneSnap?.let { ceil(it).toInt() },
-                startingYards = difficulty.redZoneStartingYards,
+                startingYards = DriveDifficulty.RED_ZONE_STARTING_YARDS,
             )
         } else null
 

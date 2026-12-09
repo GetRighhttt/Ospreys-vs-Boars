@@ -28,10 +28,12 @@ class RedZoneArenaTest {
         val runner = assertNotNull(state.player)
         val defenders = state.defenders
         assertTrue(state.redZoneReady)
-        assertEquals(20f, state.yardsRemaining)
-        assertEquals(20f, state.camera.yardsToGoal(runner.position.y - runner.radius), absoluteTolerance = 0.0001f)
+        assertEquals(35f, state.yardsRemaining)
+        assertEquals(35f, state.camera.yardsToGoal(runner.position.y - runner.radius), absoluteTolerance = 0.0001f)
         assertTrue(state.camera.offsetY > state.camera.endZoneHeight)
-        assertEquals(3, defenders.size)
+        assertEquals(2, defenders.size)
+        assertTrue(defenders.all { it.position.y == state.camera.worldYAtYardsToGoal(20f) })
+        assertTrue(defenders.all { state.camera.worldToScreen(it.position).y in 0f..state.size.height })
         assertTrue(defenders.all { it.position.y < runner.position.y })
 
         state.update(FieldVector.Zero, 275f, 170f, 1f, scrollSpeed = 32f)
@@ -44,12 +46,12 @@ class RedZoneArenaTest {
     }
 
     @Test
-    fun advancesTheCameraWithoutReinforcementsAndReplaysTheFormation() {
+    fun advancesTheCameraAndReplaysOnlyTheOpeningWaveOnRetry() {
         val state = arena()
         val runner = assertNotNull(state.player)
         val defenders = state.defenders
         val startOffset = state.camera.offsetY
-        state.movePlayerTo(FieldVector(30f, runner.position.y))
+        state.movePlayerTo(FieldVector(20f, runner.position.y))
         state.update(FieldVector(0f, -1f), 275f, 0f, 1f)
         assertTrue(state.camera.offsetY < startOffset)
         assertEquals(RunStatus.Running, state.status)
@@ -58,36 +60,48 @@ class RedZoneArenaTest {
         state.update(FieldVector(0f, -1f), 275f, 0f, 4f)
         assertEquals(RunStatus.Touchdown, state.status)
         assertTrue(state.camera.offsetY <= state.camera.endZoneHeight)
-        assertEquals(defenders, state.defenders)
+        assertEquals(6, state.defenders.size)
 
         state.restart()
         assertTrue(state.redZoneReady)
         assertEquals(runner, state.player)
         assertEquals(defenders, state.defenders)
         assertEquals(startOffset, state.camera.offsetY)
-        assertEquals(20f, state.yardsRemaining)
+        assertEquals(35f, state.yardsRemaining)
     }
 
     @Test
-    fun eachDifficultyUsesAndResetsItsOwnStartingDistanceAndTiers() {
-        val tiers = mapOf(
-            DriveDifficulty.Easy to listOf(14, 8),
-            DriveDifficulty.Medium to listOf(19, 13, 7),
-            DriveDifficulty.Hard to listOf(24, 18, 12, 6),
-            DriveDifficulty.Extreme to listOf(29, 23, 17, 11, 5),
-        )
-        for ((difficulty, tierYards) in tiers) {
-            val state = ArenaState.redZone(18f, difficulty).apply { resize(FieldSize(480f, 330f)) }
-            val formation = state.defenders
-            val expectedRows = tierYards.map { state.camera.worldYAtYardsToGoal(it.toFloat()) }
-            assertEquals(expectedRows, formation.map { it.position.y }.distinct())
-            assertEquals(formation.size, formation.map { it.position }.distinct().size)
-            assertTrue(state.redZoneReady)
-            assertEquals(tierYards.first() + 6f, state.yardsRemaining)
-            state.update(FieldVector(1f, 0f), 275f, difficulty.defenderSpeedDp, 0.1f)
+    fun laterPairsWaitUntilTheRunnerPassesThePreviousWave() {
+        for (difficulty in DriveDifficulty.entries) {
+            val state = ArenaState.redZone(18f, difficulty).apply { resize(FieldSize(390f, 585f)) }
+            val opening = state.defenders
+            val runner = assertNotNull(state.player)
+            assertEquals(35f, state.yardsRemaining)
+            assertEquals(2, opening.size)
+            assertTrue(opening.all { it.position.y == state.camera.worldYAtYardsToGoal(20f) })
+            state.movePlayerTo(FieldVector(20f, runner.position.y))
+            state.update(FieldVector(0f, -1f), 275f, 0f, 0.75f)
+            assertEquals(opening, state.defenders)
+
+            var defendersSeen = opening.size
+            var wavesSeen = 1
+            repeat(600) {
+                if (!state.isRunning) return@repeat
+                state.update(FieldVector(0f, -1f), 275f, 0f, 1f / 120f)
+                if (state.defenders.size == defendersSeen) return@repeat
+                val runnerY = assertNotNull(state.player).position.y
+                assertEquals(defendersSeen + 2, state.defenders.size)
+                assertTrue(state.defenders.take(defendersSeen).all { it.position.y >= runnerY })
+                assertTrue(state.defenders.drop(defendersSeen).all { it.position.y < runnerY })
+                defendersSeen = state.defenders.size
+                wavesSeen += 1
+            }
+            assertEquals(RunStatus.Touchdown, state.status)
+            assertEquals(3 + difficulty.ordinal, wavesSeen)
+
             state.restart()
-            assertEquals(formation, state.defenders)
-            assertEquals(tierYards.first() + 6f, state.yardsRemaining)
+            assertEquals(opening, state.defenders)
+            assertEquals(35f, state.yardsRemaining)
         }
     }
 
