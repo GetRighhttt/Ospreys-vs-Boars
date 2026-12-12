@@ -9,10 +9,26 @@ This candidate includes the ice blue/navy Ospreys, violet/silver Boars,
 refreshed tunnel, mascot and icon, and approved thumbstick tuning (46 dp
 full-speed travel, 26 ms turn response).
 
-- Game core, shared input, and desktop rendering tests passed December 12.
+- All 120 tests passed December 12: 81 game core, 25 shared input, and 14 desktop rendering tests.
 - Prior local Debug 2.0 (6) was played and approved by Stefan on iPhone 17 Pro.
-- Release archive, build 7 device QA and refreshed store media: pending.
-- iPad layout verification for the refreshed identity: pending.
+- Release archive and local App Store distribution export succeeded.
+- Candidate source commit: `70aa5aa` on `develop`.
+- Physical iPhone 17 Pro, iOS 27.3 (`24C65`), Release 2.0 (7): the first
+  walkthrough passed launch, Kickoff setup, tackle/result, Share scorecard
+  visibility, retry, leaving through Settings and starting Redzone on Hard.
+- A supplemental capture saved an earlier gameplay still but failed when the
+  Redzone Home button disappeared after leaving the match. The confirmation
+  run reached a 32-yard Kickoff result, then could not find Try again because
+  the screen had already returned to active gameplay. Preserve these result
+  bundles; the automated capture was not stable across repeats. The initial
+  complete passing walkthrough remains the review video candidate.
+- Reviewer recording was exported and opened/played in QuickTime; selected
+  stills were inspected at full size. No personal content is visible.
+- iPad Pro 13-inch (M5) simulator: Release build passed portrait and landscape
+  Home, difficulty, gameplay/result and Settings checks. No physical iPad was
+  connected. Narrow resizable-window coverage remains unverified.
+- Store PNGs are opaque sRGB: iPhone 1206 × 2622, iPad 2064 × 2752 and
+  landscape 2752 × 2064. Fresh media is under `media/store/`.
 - App Store Connect iOS 2.0 is Prepare for Submission, with no build selected.
 - Automatic release after approval is selected.
 - Existing build 6 screenshots and reviewer attachment predate the identity
@@ -21,3 +37,20 @@ full-speed travel, 26 ms turn response).
 Build artifacts, capture tools, logs and QA media belong under ignored
 `build/release-2.0-7/`. Keep capture-only targets out of the shipping project.
 Record the candidate commit and final verification here before handoff.
+
+## Remaining external steps
+
+Automatic approval review rejected the build 7 upload because the general
+release request did not explicitly authorize that specific upload. No upload
+or submission was performed. The local IPA is ready at
+`build/release-2.0-7/Export/FloridaClassic.ipa` (SHA-256
+`d08c0d585d5d233d2054765efa19015bc1ad7fe0696b76742c5636c222d321f4`).
+
+The source push to `origin/develop` was also rejected by automatic approval
+review pending specific authorization. Release commits remain local.
+
+After explicit approval, push `develop`, upload build 7, verify processing, select it in the
+iOS draft, replace stale screenshots and the build 6 reviewer attachment,
+update the device/build details in reviewer notes, and verify saved assets.
+Check the remaining layout gap and listing requirements before submitting.
+The separate native macOS 2.0.0 draft was not changed by this iOS workflow.
