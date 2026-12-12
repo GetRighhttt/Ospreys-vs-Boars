@@ -29,10 +29,16 @@ full-speed travel, 26 ms turn response).
   connected. Narrow resizable-window coverage remains unverified.
 - Store PNGs are opaque sRGB: iPhone 1206 × 2622, iPad 2064 × 2752 and
   landscape 2752 × 2064. Fresh media is under `media/store/`.
-- App Store Connect iOS 2.0 is Prepare for Submission, with no build selected.
+- App Store Connect iOS 2.0 is Prepare for Submission, with processed build 7 selected and saved.
 - Automatic release after approval is selected.
-- Existing build 6 screenshots and reviewer attachment predate the identity
-  refresh and must be replaced before submission.
+- Uploaded and verified four refreshed iPhone screenshots and three iPad
+  screenshots. Removed the six outdated iPad images with Stefan’s approval.
+- Replaced the build 6 reviewer attachment with the build 7 physical-device
+  walkthrough and saved matching device, OS and build details in Notes.
+- Generated and uploaded the requested 3D football header at 3840 × 1646;
+  verified it in Apple’s iPhone product-page preview. Source, prompt and export
+  are under `build/release-2.0-7/media/header/`.
+- Stefan cancelled the proposed icon change. Keep the existing icon and build 7.
 
 Build artifacts, capture tools, logs and QA media belong under ignored
 `build/release-2.0-7/`. Keep capture-only targets out of the shipping project.
@@ -49,9 +55,11 @@ as Processing. No review submission was performed. The local IPA is saved at
 The source push to `origin/develop` was also rejected by automatic approval
 review pending specific authorization. Release commits remain local.
 
-Remaining: verify processing completes, then select build 7 in the
-iOS draft, replace stale screenshots and the build 6 reviewer attachment,
-update the device/build details in reviewer notes, and verify saved assets.
-Check the remaining layout gap and listing requirements before submitting.
+Build 7 finished processing and is Ready to Submit. It is selected in the
+iOS 2.0 draft. Header, screenshots, reviewer video and matching Notes were
+saved and verified. Automatic release remains selected. No App Review
+submission was made. The narrow iPad-window check and repeat-capture
+limitations above remain documented for the submission decision.
+
 The source push to `origin/develop` still requires explicit approval.
 The separate native macOS 2.0.0 draft was not changed by this iOS workflow.
