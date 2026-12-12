@@ -38,6 +38,10 @@ full-speed travel, 26 ms turn response).
 - Generated and uploaded the requested 3D football header at 3840 × 1646;
   verified it in Apple’s iPhone product-page preview. Source, prompt and export
   are under `build/release-2.0-7/media/header/`.
+- Added a dedicated 1920 × 1280 3D Search Results picture; verified the saved
+  asset and its iPhone Search Results preview. Source, prompt and export are
+  under `build/release-2.0-7/media/search-results/`. This listing change did not
+  require a new binary or build number.
 - Stefan cancelled the proposed icon change. Keep the existing icon and build 7.
 
 Build artifacts, capture tools, logs and QA media belong under ignored
