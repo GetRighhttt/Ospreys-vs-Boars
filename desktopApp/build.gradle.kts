@@ -66,7 +66,7 @@ compose.desktop {
                 bundleID = "com.stefan.floridaclassic"
                 appCategory = "public.app-category.sports-games"
                 minimumSystemVersion = "13.0"
-                packageBuildVersion = providers.gradleProperty("macBuildNumber").getOrElse("2")
+                packageBuildVersion = providers.gradleProperty("macBuildNumber").getOrElse("3")
                 iconFile.set(project.file("packaging/macos/app-icon.icns"))
 
                 if (storeBuild) {

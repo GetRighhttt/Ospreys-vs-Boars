@@ -67,3 +67,12 @@ limitations above remain documented for the submission decision.
 
 The source push to `origin/develop` still requires explicit approval.
 The separate native macOS 2.0.0 draft was not changed by this iOS workflow.
+
+## Native macOS 2.0.0 (3) — December 12, 2026
+
+Release prep uses the same blue/navy Osprey identity and shared gameplay
+source as iOS 2.0 (7), with the Mac ICNS updated from the existing blue icon.
+The last uploaded native Mac build was 2.0.0 (2). Build 3 is the new candidate.
+Use the existing App Store packaging variant and Amazon Corretto 21 to keep
+the bundled runtime self-contained. Signing, packaged app QA, store media,
+and upload are pending. The iOS draft now shows Waiting for Review.
