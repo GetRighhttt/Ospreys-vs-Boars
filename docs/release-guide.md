@@ -74,5 +74,31 @@ Release prep uses the same blue/navy Osprey identity and shared gameplay
 source as iOS 2.0 (7), with the Mac ICNS updated from the existing blue icon.
 The last uploaded native Mac build was 2.0.0 (2). Build 3 is the new candidate.
 Use the existing App Store packaging variant and Amazon Corretto 21 to keep
-the bundled runtime self-contained. Signing, packaged app QA, store media,
-and upload are pending. The iOS draft now shows Waiting for Review.
+the bundled runtime self-contained. Release source commit: `14d8d13` on `develop`. The iOS draft now shows
+Waiting for Review.
+
+- Mac App Store package and Xcode local archive export succeeded without
+  provisioning updates. App signature verified with `codesign --verify --deep
+  --strict`; App Sandbox and required JVM runtime entitlements are present.
+- Installer signature verified with `pkgutil --check-signature`, using the
+  existing Mac application and installer distribution identities.
+- Verified on the physical MacBook Air (Apple M4), macOS 27.2.1 (`26B131`).
+  The packaged app launched; observed a 13-yard Kickoff result, retry,
+  Scorecard copied, Settings/Leave match, and Redzone first/second attempts
+  with 2-yard results. The existing 120 rule/input/rendering tests passed
+  earlier for this shared gameplay source; only Mac packaging/icon changed.
+- Captured only the game window with Stefan’s explicit command-line capture
+  approval. Six opaque 1280 × 800 screenshots show the blue identity. A
+  silent 54-second MP4 walkthrough and raw recording are saved under
+  `build/release-macos-2.0.0-3/media/`; playback was checked in QuickTime.
+- Xcode-exported candidate package:
+  `build/release-macos-2.0.0-3/Export/Ospreys vs Boars.pkg`.
+- Mac App Store draft is 2.0.0 Prepare for Submission, with automatic release
+  selected, no build selected, and old build 2 screenshots/reviewer video.
+- Automatic approval review rejected uploading native Mac build 3 because
+  it requires specific upload authorization. No Mac upload or submission
+  occurred. Upload and replacement of old Mac media await explicit approval.
+- No matching Mac provisioning profile is embedded. The previous build was
+  accepted for App Store selection but unavailable for TestFlight; confirm
+  the intended App Store channel after processing rather than claiming
+  TestFlight readiness.
