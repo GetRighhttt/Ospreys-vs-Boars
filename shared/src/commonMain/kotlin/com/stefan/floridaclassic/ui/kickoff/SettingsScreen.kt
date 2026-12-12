@@ -78,10 +78,10 @@ internal fun SettingsScreen(
                         BasicText(
                             stringResource(if (option == TouchSteering.Thumbstick) Res.string.steering_thumbstick else Res.string.steering_drag),
                             Modifier.fillMaxWidth()
-                                .border(1.dp, if (selected) GameColors.miamiOrange else GameColors.rail, shape)
+                                .border(1.dp, if (selected) GameColors.ospreyIce else GameColors.rail, shape)
                                 .selectable(selected, role = Role.RadioButton, onClick = { onSteeringChange(option) })
                                 .heightIn(min = 48.dp).padding(horizontal = 16.dp, vertical = 12.dp),
-                            style = GameTypography.action.copy(color = if (selected) GameColors.miamiOrange else GameColors.cream),
+                            style = GameTypography.action.copy(color = if (selected) GameColors.ospreyIce else GameColors.cream),
                         )
                     }
                 }

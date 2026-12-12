@@ -55,7 +55,7 @@ internal fun MatchupStrip() {
             for (stripe in 0..2) {
                 val x = size.width * (0.07f + stripe * 0.26f)
                 drawLine(
-                    if (stripe == 0) GameColors.cream else GameColors.miamiOrange,
+                    if (stripe == 0) GameColors.cream else GameColors.ospreyIce,
                     Offset(x, size.height * 0.85f), Offset(x + size.width * 0.26f, size.height * 0.15f),
                     strokeWidth = size.width * 0.13f,
                 )
@@ -66,7 +66,7 @@ internal fun MatchupStrip() {
             style = GameTypography.wordmark.copy(color = GameColors.cream, fontSize = 21.sp),
         )
         TeamLabel(stringResource(Res.string.team_miami), GameColors.arenaSurface)
-        TeamLabel(stringResource(Res.string.team_daytona), GameColors.daytonaMaroon)
+        TeamLabel(stringResource(Res.string.team_daytona), GameColors.boarViolet)
         GameControls(GameColors.cream, inMatch = true)
     }
 }
@@ -166,7 +166,7 @@ private fun DriveMeter(yardsToGoal: Int, totalYards: Int) {
             val left = Offset(segment * (width + gap), 0f)
             val fill = ((yardsUpfield - segment * 10) / 10f).coerceIn(0f, 1f)
             drawRect(GameColors.rail, left, Size(width, size.height))
-            drawRect(GameColors.miamiOrange, left, Size(width * fill, size.height))
+            drawRect(GameColors.ospreyIce, left, Size(width * fill, size.height))
         }
     }
 }

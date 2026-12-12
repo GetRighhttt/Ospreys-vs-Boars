@@ -75,7 +75,7 @@ fun RunResultOverlay(
 ) {
     val colors = LocalGameColors.current
     val scored = status == Outcome.Touchdown
-    val teamColor = if (scored) GameColors.arenaSurface else GameColors.daytonaMaroon
+    val teamColor = if (scored) GameColors.arenaSurface else GameColors.boarViolet
     val advance = if (scored) onNextDifficulty else null
     val challengeComplete = redZone != null && (scored || !redZone.hasAttemptsLeft)
     Column(

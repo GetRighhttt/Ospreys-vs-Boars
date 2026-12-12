@@ -2,6 +2,9 @@
 
 ## 2.0
 
+- Give the fictional Ospreys ice blue/navy uniforms and the Boars violet/silver uniforms, with matching field accents and refreshed Osprey artwork.
+- Slightly soften thumbstick steering with 46 dp full-speed travel and a 26 ms turn response; keep top speed and braking unchanged.
+
 - Choose Kickoff or Redzone from Home. Kickoff is a 100-yard drive, with local bests and touchdown counts by difficulty.
 - Start Redzone on the 35-yard line and get three attempts to score. The defense sends three to six waves depending on the difficulty.
 - Share a scorecard image with the result, yardage, and time after a drive.

@@ -39,7 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.stefan.floridaclassic.game.model.DriveDifficulty
 import com.stefan.floridaclassic.resources.Res
-import com.stefan.floridaclassic.resources.osprey_mascot
+import com.stefan.floridaclassic.resources.osprey_mascot_blue
 import com.stefan.floridaclassic.ui.GameControls
 import com.stefan.floridaclassic.ui.theme.GameColorScheme
 import com.stefan.floridaclassic.ui.theme.GameColors
@@ -179,7 +179,7 @@ private fun MatchupPanel(
     Column(modifier.fillMaxWidth().clip(shape).background(GameColors.background).border(1.dp, GameColors.rail, shape)) {
         Box(
             Modifier.fillMaxWidth().background(
-                Brush.horizontalGradient(listOf(GameColors.background, GameColors.endZoneDeepGreen)),
+                Brush.horizontalGradient(listOf(GameColors.background, GameColors.endZoneNavy)),
             ),
         ) {
             Canvas(Modifier.matchParentSize()) {
@@ -203,7 +203,7 @@ private fun MatchupPanel(
                         buildAnnotatedString {
                             append(matchup)
                             if (versusStart != null && versusStart >= 0) {
-                                addStyle(SpanStyle(color = GameColors.miamiOrange), versusStart, versusStart + versus.length)
+                                addStyle(SpanStyle(color = GameColors.ospreyIce), versusStart, versusStart + versus.length)
                             }
                         },
                         style = TextStyle(
@@ -249,7 +249,7 @@ private fun MatchupPanel(
 private fun OspreyMascot(modifier: Modifier) {
     val scale by rememberOspreyPulse()
     Image(
-        painter = painterResource(Res.drawable.osprey_mascot),
+        painter = painterResource(Res.drawable.osprey_mascot_blue),
         contentDescription = null,
         modifier = modifier.graphicsLayer {
             // The source image has transparent padding around the mascot.
@@ -272,15 +272,15 @@ private fun RushPreview(selected: DriveDifficultyUi, defenderCount: Int, modifie
             val x = runner.x + (startX - runner.x) * tick / 5f
             drawLine(lane, Offset(x, center.y - 8.dp.toPx()), Offset(x, center.y + 8.dp.toPx()))
         }
-        drawCircle(GameColors.miamiOrange, 4.dp.toPx(), runner)
-        drawCircle(GameColors.miamiOrange.copy(alpha = 0.55f), 7.dp.toPx(), runner, style = Stroke(1.dp.toPx()))
+        drawCircle(GameColors.ospreyIce, 4.dp.toPx(), runner)
+        drawCircle(GameColors.ospreyIce.copy(alpha = 0.55f), 7.dp.toPx(), runner, style = Stroke(1.dp.toPx()))
         val defenderX = startX + (finishX - startX) * progress
         val laneSpacing = minOf(14.dp.toPx(), (size.height - 6.dp.toPx()) / (defenderCount - 1))
         repeat(defenderCount) { index ->
             val laneOffset = (index - (defenderCount - 1) / 2f) * laneSpacing
             val point = Offset(defenderX, center.y + laneOffset)
-            drawLine(GameColors.daytonaGold.copy(alpha = 0.55f), point, point + Offset(8.dp.toPx(), 0f), 1.dp.toPx())
-            drawCircle(GameColors.daytonaGold, 3.dp.toPx(), point)
+            drawLine(GameColors.boarSilver.copy(alpha = 0.55f), point, point + Offset(8.dp.toPx(), 0f), 1.dp.toPx())
+            drawCircle(GameColors.boarSilver, 3.dp.toPx(), point)
         }
     }
 }
@@ -413,7 +413,7 @@ private fun PressureMeter(pressure: Int, selected: Boolean, colors: GameColorSch
 private fun StartDriveAction(redZoneChallenge: Boolean, onStart: () -> Unit, modifier: Modifier) {
     val ink = GameColors.background
     Row(
-        modifier.clip(RoundedCornerShape(12.dp)).background(GameColors.miamiOrange)
+        modifier.clip(RoundedCornerShape(12.dp)).background(GameColors.ospreyIce)
             .clickable(role = Role.Button, onClick = onStart)
             .heightIn(min = 54.dp).padding(horizontal = 16.dp, vertical = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
