@@ -93,12 +93,19 @@ Waiting for Review.
   `build/release-macos-2.0.0-3/media/`; playback was checked in QuickTime.
 - Xcode-exported candidate package:
   `build/release-macos-2.0.0-3/Export/Ospreys vs Boars.pkg`.
-- Mac App Store draft is 2.0.0 Prepare for Submission, with automatic release
-  selected, no build selected, and old build 2 screenshots/reviewer video.
-- Automatic approval review rejected uploading native Mac build 3 because
-  it requires specific upload authorization. No Mac upload or submission
-  occurred. Upload and replacement of old Mac media await explicit approval.
-- No matching Mac provisioning profile is embedded. The previous build was
-  accepted for App Store selection but unavailable for TestFlight; confirm
-  the intended App Store channel after processing rather than claiming
-  TestFlight readiness.
+- Mac App Store draft is 2.0.0 Prepare for Submission, with processed build 3
+  selected and saved. Six refreshed screenshots, build 3 reviewer video and
+  updated Notes were verified after reloading the page. Automatic release is
+  selected. The encryption questionnaire is complete (no algorithms
+  implemented by this offline game).
+- Stefan explicitly approved the Mac build 3 upload and replacement of old
+  Mac media. Xcode reported Upload succeeded and EXPORT SUCCEEDED. Apple
+  emitted missing-dSYM warnings for bundled third-party JVM native libraries;
+  these did not block upload. App Store Connect upload status is Complete;
+  build 3 is processed and selectable in the Mac App Store draft.
+- Replaced all six old Mac screenshots with current blue-identity images,
+  attached the build 3 reviewer video, and saved matching reviewer Notes.
+  Automatic release remains selected. No Mac App Review submission occurred.
+- No matching Mac provisioning profile is embedded. Apple accepted build 3
+  for App Store selection but explicitly marked it unavailable for TestFlight.
+  TestFlight distribution would require a matching profile and a new build.
