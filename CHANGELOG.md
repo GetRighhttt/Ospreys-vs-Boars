@@ -2,6 +2,8 @@
 
 ## 2.0
 
+- Correct Mac TestFlight distribution signing by embedding matching app and Java runtime provisioning profiles. Prepare Mac build 4 and iOS build 8 with existing gameplay and store media.
+
 - Give the fictional Ospreys ice blue/navy uniforms and the Boars violet/silver uniforms, with matching field accents and refreshed Osprey artwork.
 - Slightly soften thumbstick steering with 46 dp full-speed travel and a 26 ms turn response; keep top speed and braking unchanged.
 

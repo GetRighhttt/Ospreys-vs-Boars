@@ -8,3 +8,4 @@ local.properties
 xcuserdata/
 *.xcuserstate
 DerivedData/
+desktopApp/packaging/macos/profiles/

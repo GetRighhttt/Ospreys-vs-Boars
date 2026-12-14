@@ -66,10 +66,18 @@ compose.desktop {
                 bundleID = "com.stefan.floridaclassic"
                 appCategory = "public.app-category.sports-games"
                 minimumSystemVersion = "13.0"
-                packageBuildVersion = providers.gradleProperty("macBuildNumber").getOrElse("3")
+                packageBuildVersion = providers.gradleProperty("macBuildNumber").getOrElse("4")
                 iconFile.set(project.file("packaging/macos/app-icon.icns"))
 
                 if (storeBuild) {
+                    provisioningProfile.set(project.file(
+                        providers.gradleProperty("macProvisioningProfile")
+                            .getOrElse("packaging/macos/profiles/embedded.provisionprofile"),
+                    ))
+                    runtimeProvisioningProfile.set(project.file(
+                        providers.gradleProperty("macRuntimeProvisioningProfile")
+                            .getOrElse("packaging/macos/profiles/runtime.provisionprofile"),
+                    ))
                     entitlementsFile.set(project.file("packaging/macos/AppStore.entitlements"))
                     runtimeEntitlementsFile.set(project.file("packaging/macos/Runtime.entitlements"))
                     signing {

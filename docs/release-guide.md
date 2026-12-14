@@ -109,3 +109,62 @@ Waiting for Review.
 - No matching Mac provisioning profile is embedded. Apple accepted build 3
   for App Store selection but explicitly marked it unavailable for TestFlight.
   TestFlight distribution would require a matching profile and a new build.
+
+## Mac TestFlight signing fix — December 14, 2026
+
+Build 3 uploaded successfully but Apple warning 90889 made it ineligible for
+TestFlight because the main app had no provisioning profile. Build 4 adds
+the app profile and a separate profile for the bundled Java runtime, using
+the existing Mac distribution certificate and team `5P5T7XT5P2`.
+
+The registered bundle IDs are `com.stefan.floridaclassic` and
+`com.oracle.java.com.stefan.floridaclassic`. The app entitlements now include
+the matching application and team identifiers. Profiles expire December 5,
+2027; keep the downloaded signing files out of Git.
+
+Place the profiles in `desktopApp/packaging/macos/profiles/` as
+`embedded.provisionprofile` and `runtime.provisionprofile`, or pass their
+paths through `-PmacProvisioningProfile` and `-PmacRuntimeProvisioningProfile`.
+Both are required inputs for the Mac App Store packaging variant.
+
+Build with Amazon Corretto 21 and the existing signing identity:
+
+```sh
+./gradlew :desktopApp:packagePkg -PmacAppStore=true -PmacBuildNumber=4 \
+  '-Pcompose.desktop.mac.signing.identity=STEFAN LAMARIO BAYNE (5P5T7XT5P2)'
+```
+
+Build 4 artifacts and verification logs belong under
+`build/release-macos-2.0.0-4/`. Verify both embedded profiles, the app's
+signed identifiers, and Apple's processed TestFlight status before handoff.
+
+Xcode export must use the exact Mac application certificate fingerprint
+(`78F03507EF32C4344E8D2598E70BBB260F39FBFA`) for `signingCertificate`.
+Its `provisioningProfiles` mapping includes only the main app and profile
+`90d3a044-affc-4236-827f-820c75cc0413`. Leave the runtime profile embedded
+by Compose; Xcode rejects an explicit runtime entry in that export mapping.
+
+Local package and Xcode export succeeded. Both embedded profiles survived
+inside the exported installer; strict deep signature verification passed.
+Direct local launch was blocked by macOS production-profile enforcement, so
+the new package has not yet received a gameplay check through TestFlight.
+Gameplay code is unchanged from build 3.
+
+Build 4 uploaded successfully December 14 at 12:26 AM CST. The upload
+no longer reports warning 90889 or a provisioning-profile failure. Apple
+reported only missing-dSYM warnings for the packaged launcher/runtime
+and native dependencies. App Store Connect initially showed Processing.
+
+Build 4 finished processing and, after saving the same no-encryption
+declaration as build 3, shows **Ready to Submit** in macOS TestFlight.
+No tester group has been assigned. The existing Mac App Store submission
+is **Waiting for Review** with build 3; replacing that submitted build
+requires withdrawing and resubmitting the Mac version. The iOS 2.0
+submission is also Waiting for Review and was not changed.
+
+## Replacement iOS build 8 — December 14, 2026
+
+Stefan requested new Mac and iOS builds with all existing screenshots and
+reviewer videos preserved. iOS remains version 2.0 with build number 8.
+Gameplay, app artwork, and store media are unchanged from build 7. The
+Mac replacement is 2.0.0 (4), verified Ready to Submit in TestFlight.
