@@ -183,3 +183,16 @@ Both requested replacement uploads are processed. The existing iOS and Mac
 App Store submissions still reference builds 7 and 3 respectively while
 Waiting for Review; no withdrawal, build replacement, or resubmission was
 performed. Store screenshots and reviewer videos were not changed.
+
+## Replacement submissions — December 14, 2026
+
+With Stefan’s explicit authorization, withdrew the pending Mac and iOS
+versions, selected Mac 2.0.0 (4) and iOS 2.0 (8), and submitted both
+replacements to App Review. Apple confirmed each submission; both versions
+now show **Waiting for Review**. Automatic release after approval remains
+selected for both platforms.
+
+All existing screenshots and reviewer videos were preserved. Reviewer
+Notes now identify the retained Mac build 3 and iOS build 7 recordings and
+explain that gameplay and artwork are unchanged in the replacement builds.
+The Mac note also describes the app and Java runtime provisioning fix.
