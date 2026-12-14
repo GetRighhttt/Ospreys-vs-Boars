@@ -168,3 +168,18 @@ Stefan requested new Mac and iOS builds with all existing screenshots and
 reviewer videos preserved. iOS remains version 2.0 with build number 8.
 Gameplay, app artwork, and store media are unchanged from build 7. The
 Mac replacement is 2.0.0 (4), verified Ready to Submit in TestFlight.
+
+Release settings and Mac signing fix are committed as `f5d7ce7` on
+`develop`. iOS build 8 was archived from that commit and uploaded
+successfully at 12:38 AM CST. The exported IPA uses the App Store profile
+for `5P5T7XT5P2.com.stefan.floridaclassic`, expires December 9, 2027,
+has `beta-reports-active = true` and `get-task-allow = false`. Local export
+and Apple upload validation passed. No new gameplay walkthrough was made
+for this build-number-only iOS replacement. Existing media remains saved
+in App Store Connect.
+
+iOS build 8 finished processing and shows **Ready to Submit** in TestFlight.
+Both requested replacement uploads are processed. The existing iOS and Mac
+App Store submissions still reference builds 7 and 3 respectively while
+Waiting for Review; no withdrawal, build replacement, or resubmission was
+performed. Store screenshots and reviewer videos were not changed.
