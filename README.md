@@ -1,5 +1,7 @@
 # Ospreys vs Boars
 
+![Ospreys vs Boars football artwork with the two teams facing off](docs/readme-header.jpg)
+
 Ospreys vs Boars is a football game for Android, iOS, and desktop. Use jukes
 and spins to get the Miami Ospreys past the Daytona Boars. Both teams are
 fictional. Choose a mode on Home, then pick Easy, Medium, Hard, or Extreme.
