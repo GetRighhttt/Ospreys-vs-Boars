@@ -1,7 +1,5 @@
 # Ospreys vs Boars
 
-![Ospreys vs Boars football artwork with the two teams facing off](docs/readme-header.jpg)
-
 An offline arcade football game for **Android, iOS, and desktop**, built with
 Kotlin Multiplatform and Compose Multiplatform. Take the Miami Ospreys past
 the Daytona Boars with quick jukes, well-timed spins, and a clear path to the
@@ -9,21 +7,19 @@ end zone. Both teams are fictional.
 
 ## Screenshots
 
-### iPhone
+Captured from the blue-and-white build on the iPhone 18 Pro simulator.
 
-<p>
-  <img src="docs/media/iphone-kickoff-title.png" width="225" alt="Ospreys vs Boars title screen with stadium tunnel artwork">
-  <img src="docs/media/iphone-drive-home-dark.png" width="225" alt="Miami vs Daytona difficulty picker with Easy selected">
-  <img src="docs/media/iphone-gameplay.png" width="225" alt="Miami runner approaching Daytona defenders with Juke and Spin controls">
-</p>
+| Home | Kickoff difficulty | Kickoff drive |
+| --- | --- | --- |
+| <img src="docs/media/ios-blue/home.png" width="220" alt="Home on iPhone"> | <img src="docs/media/ios-blue/kickoff-picker.png" width="220" alt="Kickoff difficulty on iPhone"> | <img src="docs/media/ios-blue/kickoff-field.png" width="220" alt="Kickoff drive on iPhone"> |
 
-Title screen, difficulty selection, and a drive in progress, captured on an
-iPhone 17 Pro. These captures show the game's existing presentation; some
-menus and controls have evolved in version 2.0.
+| Opening screen | Dodge the Boars | Cross the goal line |
+| --- | --- | --- |
+| <img src="docs/media/ios-blue/opening.png" width="220" alt="Opening screen on iPhone"> | <img src="docs/media/ios-blue/defense.png" width="220" alt="Dodge the Boars on iPhone"> | <img src="docs/media/ios-blue/scoring.png" width="220" alt="Cross the goal line on iPhone"> |
 
-### macOS
-
-![Desktop gameplay showing the field, runner, defenders, move controls, and yards to goal](docs/media/macos-app-store/03-gameplay.png)
+| Redzone difficulty | Redzone challenge | Match settings |
+| --- | --- | --- |
+| <img src="docs/media/ios-blue/redzone-picker.png" width="220" alt="Redzone difficulty on iPhone"> | <img src="docs/media/ios-blue/redzone-field.png" width="220" alt="Redzone challenge on iPhone"> | <img src="docs/media/ios-blue/settings.png" width="220" alt="Match settings on iPhone"> |
 
 ## Game modes
 
