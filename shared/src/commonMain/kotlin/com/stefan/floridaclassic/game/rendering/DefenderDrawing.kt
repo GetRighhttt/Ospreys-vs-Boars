@@ -40,7 +40,7 @@ fun DrawScope.drawDefender(
         val flash = (remaining - 0.68f) / 0.32f
         val radius = minOf(defender.radius, size.minDimension / 2f)
         drawCircle(
-            GameColors.daytonaGold.copy(alpha = 0.53f * flash),
+            GameColors.boarSilver.copy(alpha = 0.53f * flash),
             radius = radius * (1.16f + 0.45f * (1f - flash)),
             center = defender.position,
             style = Stroke(width = radius * 0.09f),

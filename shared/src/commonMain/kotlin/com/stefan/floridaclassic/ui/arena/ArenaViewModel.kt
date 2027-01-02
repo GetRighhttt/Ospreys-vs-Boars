@@ -73,6 +73,8 @@ internal class ArenaViewModel(
         if (arena.tryMove(move.toDomain(), FieldVector(steering.x, steering.y))) publishFrame(lastUsedMove = move)
     }
 
+    fun clearPendingMove() = arena.clearPendingMove()
+
     fun retry() {
         if (redZoneChallenge) {
             redZoneAttempt = when (arena.status) {

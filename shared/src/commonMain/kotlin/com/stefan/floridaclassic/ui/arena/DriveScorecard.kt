@@ -44,7 +44,7 @@ private val ScorecardDensity = Density(1f, 1f)
 /** Draws the export at the same size on every device, independently of the result overlay. */
 internal fun DriveScorecard.render(textMeasurer: TextMeasurer): ImageBitmap {
     val bitmap = ImageBitmap(ScorecardSize, ScorecardSize, hasAlpha = false)
-    val accent = if (scored) GameColors.miamiOrange else GameColors.daytonaGold
+    val accent = if (scored) GameColors.ospreyIce else GameColors.boarSilver
     val scorecardSize = Size(ScorecardSize.toFloat(), ScorecardSize.toFloat())
     CanvasDrawScope().draw(ScorecardDensity, LayoutDirection.Ltr, Canvas(bitmap), scorecardSize) {
         drawRect(GameColors.background)
@@ -82,8 +82,8 @@ private fun DrawScope.drawDriveField(progress: Float, accent: Color) {
     val fieldBottom = 1006f
     val center = (left + right) / 2f
     drawRect(GameColors.arenaSurface, Offset(left, endZoneTop), Size(width, fieldBottom - endZoneTop))
-    drawRect(GameColors.endZoneDeepGreen, Offset(left, startLine), Size(width, fieldBottom - startLine))
-    drawRect(GameColors.miamiOrange, Offset(left, endZoneTop), Size(width, goalLine - endZoneTop))
+    drawRect(GameColors.endZoneNavy, Offset(left, startLine), Size(width, fieldBottom - startLine))
+    drawRect(GameColors.ospreyIce, Offset(left, endZoneTop), Size(width, goalLine - endZoneTop))
     clipRect(left, endZoneTop, right, goalLine) {
         for (x in 0..14) {
             val stripe = left + x * 42f

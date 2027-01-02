@@ -1067,3 +1067,24 @@ built and launched on a physical iPhone 17 Pro.
 `Info.plist` sets `CADisableMinimumFrameDurationOnPhone` to true so Compose
 can request the display's supported refresh rate. Compose checks this setting
 at startup. A missing value stops the app before the game screen appears.
+
+## December 12 identity and steering check
+
+The Ospreys now use ice blue/navy and the Boars violet/silver. Field accents,
+mascot and tunnel artwork follow the revised identity. The iOS icon is an opaque
+1024-pixel PNG. Existing store screenshots with orange/green uniforms are stale.
+
+Thumbstick full-speed travel is 46 dp (previously 44), with a 26 ms turn response
+(previously 20). Top speed, braking, collision and dodge rules are unchanged.
+Stefan played the installed iPhone build and described the steering as “just
+about right”; retain this tuning. Gameplay/input and desktop rendering suites
+passed. The signed iPhone Debug build (2.0, build 6) compiled and was installed
+and launched on the physical iPhone 17 Pro. This is a local QA build, not a new
+App Store upload. The removed store submission remains separate from this QA.
+
+Store capture follow-up: a temporary physical-device XCTest capture target built,
+but Xcode could not install its runner (`Root install style is not supported on
+this device`). A retry with explicit application install settings produced the
+same error. No fresh store screenshots were captured or uploaded. The working
+game installation and Stefan's steering approval are unaffected. Refresh the
+screenshots and reviewer walkthrough before submitting the revised identity.

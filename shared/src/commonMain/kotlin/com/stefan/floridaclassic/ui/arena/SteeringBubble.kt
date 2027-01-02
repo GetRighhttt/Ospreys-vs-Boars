@@ -36,7 +36,7 @@ internal fun SteeringBubble(state: TouchState, enabled: Boolean, modifier: Modif
         drawCircle(GameColors.arenaSurface.copy(alpha = alpha), baseRadius)
         drawCircle(GameColors.fieldLine.copy(alpha = 0.35f * alpha), baseRadius, style = Stroke(1.dp.toPx()))
         drawCircle(GameColors.fieldLine.copy(alpha = 0.15f * alpha), baseRadius * 0.69f, style = Stroke(1.dp.toPx()))
-        drawCircle(GameColors.miamiOrange.copy(alpha = alpha), thumbRadius, thumb)
+        drawCircle(GameColors.ospreyIce.copy(alpha = alpha), thumbRadius, thumb)
         drawCircle(GameColors.cream.copy(alpha = 0.53f * alpha), thumbRadius, thumb, style = Stroke(1.dp.toPx()))
     }
 }

@@ -14,7 +14,7 @@ import com.stefan.floridaclassic.game.input.TouchSteering
 @Composable
 fun AndroidGame(resumed: Boolean = true, onDarkSystemBarIcons: (Boolean) -> Unit) {
     CompositionLocalProvider(
-        LocalTouchSteering provides TouchSteering.Thumbstick,
+        LocalTouchSteering provides TouchSteering.Floating,
         LocalGameActive provides resumed,
     ) {
         App(enableSoundEffects = true, onDarkSystemBarIcons = onDarkSystemBarIcons)

@@ -21,13 +21,17 @@ import androidx.compose.ui.platform.LocalWindowInfo
  * @since 2026-11-27
  */
 @Composable
-fun Modifier.touchControls(state: TouchState): Modifier = touchControls(state, fixedCenter = false)
+fun Modifier.touchControls(state: TouchState): Modifier = touchControls(state, fixedCenter = false, floating = false)
 
 @Composable
-internal fun Modifier.steeringBubbleControls(state: TouchState): Modifier = touchControls(state, fixedCenter = true)
+internal fun Modifier.steeringBubbleControls(state: TouchState): Modifier = touchControls(state, fixedCenter = true, floating = false)
 
 @Composable
-private fun Modifier.touchControls(state: TouchState, fixedCenter: Boolean): Modifier {
+internal fun Modifier.floatingSteeringControls(state: TouchState): Modifier =
+    touchControls(state, fixedCenter = true, floating = true)
+
+@Composable
+private fun Modifier.touchControls(state: TouchState, fixedCenter: Boolean, floating: Boolean): Modifier {
     val windowFocused = LocalWindowInfo.current.isWindowFocused
     LaunchedEffect(windowFocused, state) {
         if (!windowFocused) state.clear()
@@ -36,7 +40,7 @@ private fun Modifier.touchControls(state: TouchState, fixedCenter: Boolean): Mod
         onDispose { state.clear() }
     }
 
-    return pointerInput(state, fixedCenter) {
+    return pointerInput(state, fixedCenter, floating) {
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false)
             state.stopMotion()
@@ -67,7 +71,7 @@ private fun Modifier.touchControls(state: TouchState, fixedCenter: Boolean): Mod
                         } else {
                             Offset.Zero
                         }
-                        state.release(velocity)
+                        if (floating) state.clear() else state.release(velocity)
                         change.consume()
                     }
                     break

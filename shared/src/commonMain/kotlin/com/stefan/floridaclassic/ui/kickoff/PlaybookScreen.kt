@@ -53,6 +53,7 @@ import com.stefan.floridaclassic.resources.playbook_runner
 import com.stefan.floridaclassic.resources.playbook_runner_keyboard
 import com.stefan.floridaclassic.resources.playbook_runner_joystick
 import com.stefan.floridaclassic.resources.playbook_runner_touch
+import com.stefan.floridaclassic.resources.playbook_runner_floating
 import com.stefan.floridaclassic.resources.skip_intro
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -104,7 +105,7 @@ internal fun PlaybookScreen(
             Row(Modifier.fillMaxWidth().height(4.dp).background(GameColors.rail)) {
                 repeat(pages.size) { step ->
                     Spacer(Modifier.weight(1f).fillMaxHeight().background(
-                        if (step <= index) GameColors.miamiOrange else GameColors.rail,
+                        if (step <= index) GameColors.ospreyIce else GameColors.rail,
                     ))
                     if (step < pages.lastIndex) Spacer(Modifier.width(3.dp).fillMaxHeight().background(GameColors.background))
                 }
@@ -142,6 +143,7 @@ private fun PageInstructions(page: PlaybookPage, useKeyboardHints: Boolean, modi
         PlaybookPage.Runner -> when {
             useKeyboardHints -> Res.string.playbook_runner_keyboard
             LocalTouchSteering.current == TouchSteering.Thumbstick -> Res.string.playbook_runner_joystick
+            LocalTouchSteering.current == TouchSteering.Floating -> Res.string.playbook_runner_floating
             else -> Res.string.playbook_runner_touch
         }
         PlaybookPage.Defense -> Res.string.playbook_defense_instructions
@@ -189,12 +191,12 @@ private fun PlayDiagram(page: PlaybookPage, modifier: Modifier) {
         val start = Offset(size.width * 0.40f, size.height * 0.77f)
         val finish = Offset(size.width * (if (goal) 0.52f else 0.63f), size.height * (if (goal) 0.15f else 0.2f))
         if (goal) {
-            drawRect(GameColors.miamiGreen, size = Size(size.width, band))
-            drawLine(GameColors.miamiOrange, Offset(0f, band), Offset(size.width, band), 3.dp.toPx())
+            drawRect(GameColors.ospreyNavy, size = Size(size.width, band))
+            drawLine(GameColors.ospreyIce, Offset(0f, band), Offset(size.width, band), 3.dp.toPx())
             val x = size.width * 0.72f
             val post = minOf(18.dp.toPx(), band * 0.32f)
             val y = band * 0.65f
-            val gold = GameColors.daytonaGold
+            val gold = GameColors.boarSilver
             drawLine(gold, Offset(x - post, y), Offset(x + post, y), 3.dp.toPx())
             for (upright in listOf(x - post, x + post)) {
                 drawLine(gold, Offset(upright, y), Offset(upright, y - post), 3.dp.toPx())
@@ -221,7 +223,7 @@ private fun PlayDiagram(page: PlaybookPage, modifier: Modifier) {
         val tangent = measure.getTangent(distance)
         val heading = (atan2(tangent.x, -tangent.y) * 180.0 / PI).toFloat()
         val stride = sin(fraction * 14f * PI.toFloat())
-        drawCircle(GameColors.miamiOrange, radius * 1.13f, runner, style = Stroke(width = 2.dp.toPx()))
+        drawCircle(GameColors.ospreyIce, radius * 1.13f, runner, style = Stroke(width = 2.dp.toPx()))
         drawPlayer(PlayerUi(runner, radius), facingDegrees = heading, stride = stride)
         if (page == PlaybookPage.Defense) {
             for ((index, lane) in listOf(0.24f, 0.79f).withIndex()) {

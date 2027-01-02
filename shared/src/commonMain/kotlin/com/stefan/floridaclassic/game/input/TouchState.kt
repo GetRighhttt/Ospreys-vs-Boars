@@ -22,13 +22,14 @@ class TouchState internal constructor(pixelsPerDp: Float, private val steeringRe
     private val flickRadius = 24f * pixelsPerDp
     private val minFlickSpeed = 680f * pixelsPerDp
     private val maxFlickSpeed = 1600f * pixelsPerDp
-    private var origin = Offset.Zero
+    var origin by mutableStateOf(Offset.Zero)
+        private set
     private var displacement by mutableStateOf(Offset.Zero)
     private var steering = Offset.Zero
     private var glide = Offset.Zero
     private var glideSeconds = 0f
 
-    var isDragging = false
+    var isDragging by mutableStateOf(false)
         private set
 
     fun start(position: Offset) {
@@ -101,7 +102,11 @@ class TouchState internal constructor(pixelsPerDp: Float, private val steeringRe
         val distance = displacement.getDistance()
         if (!distance.isFinite() || distance <= deadZone) return Offset.Zero
         val reach = ((distance - deadZone) / (fullSpeedRadius - deadZone)).coerceAtMost(1f)
-        val strength = reach * (0.70f + 0.30f * reach)
+        val strength = if (steeringResponse != TouchSteering.Standard) {
+            reach * (0.88f + 0.12f * reach)
+        } else {
+            reach * (0.70f + 0.30f * reach)
+        }
         return displacement / distance * strength
     }
 

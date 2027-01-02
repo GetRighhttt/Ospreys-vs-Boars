@@ -18,27 +18,76 @@ import kotlin.test.assertTrue
  */
 class RunnerMovesTest {
     @Test
-    fun aDifferentMoveCanStartAsSoonAsTheCurrentMoveFinishes() {
+    fun queuedMoveStartsAfterStrikeAndBriefRecovery() {
         val arena = newArena()
         assertTrue(arena.tryMove(RunnerMove.JukeLeft))
+        idle(arena, 0.15f)
+        assertFalse(arena.tryMove(RunnerMove.Spin))
+        idle(arena, 0.02f)
+        assertTrue(arena.tryMove(RunnerMove.Spin))
+        assertFalse(arena.tryMove(RunnerMove.JukeRight))
+        idle(arena, 0.08f)
         assertEquals(RunnerMove.JukeLeft, arena.activeMove?.move)
-        assertFalse(arena.tryMove(RunnerMove.Spin))
-
-        idle(arena, 0.2f)
-        assertFalse(arena.tryMove(RunnerMove.Spin))
-        idle(arena, 0.18f)
+        idle(arena, 0.02f)
+        assertEquals(RunnerMove.Spin, arena.activeMove?.move)
+        idle(arena, 0.49f)
         assertNull(arena.activeMove)
-        assertTrue(arena.tryMove(RunnerMove.JukeRight))
     }
 
     @Test
-    fun theSameMoveCanStartAgainAsSoonAsRecoveryEnds() {
+    fun aLateInputStartsImmediatelyAndTheSecondMoveCompletesRecovery() {
         val arena = newArena()
         assertTrue(arena.tryMove(RunnerMove.Spin))
+        idle(arena, 0.33f)
+        assertTrue(arena.tryMove(RunnerMove.Spin))
+        assertFalse(arena.tryMove(RunnerMove.JukeLeft))
         idle(arena, 0.49f)
         assertFalse(arena.tryMove(RunnerMove.Spin))
-        idle(arena, 0.01f)
+        idle(arena, 0.02f)
         assertTrue(arena.tryMove(RunnerMove.Spin))
+    }
+
+    @Test
+    fun clearedInputDoesNotStartAfterPause() {
+        val arena = newArena()
+        assertTrue(arena.tryMove(RunnerMove.JukeLeft))
+        idle(arena, 0.17f)
+        assertTrue(arena.tryMove(RunnerMove.Spin))
+        arena.clearPendingMove()
+        idle(arena, 0.22f)
+        assertNull(arena.activeMove)
+    }
+
+    @Test
+    fun queuedSpinUsesCurrentSteeringWhenItBegins() {
+        val arena = newArena()
+        assertTrue(arena.tryMove(RunnerMove.JukeLeft))
+        idle(arena, 0.17f)
+        assertTrue(arena.tryMove(RunnerMove.Spin))
+        arena.update(FieldVector(1f, 0f), 0f, 0f, 0.09f)
+        val before = arena.player!!.position
+        arena.update(FieldVector(1f, 0f), 0f, 0f, 0.29f)
+        assertTrue(arena.player!!.position.x > before.x + 80f)
+    }
+
+    @Test
+    fun allMovePairsTransitionAtRecoveryBoundary() {
+        for (first in RunnerMove.entries) {
+            for (second in RunnerMove.entries) {
+                val moves = RunnerMoves()
+                val facing = FieldVector(0f, -1f)
+                assertTrue(moves.tryStart(first, facing))
+                val transition = first.strikeEnd + 0.04
+                moves.advance(transition - 0.05, facing)
+                assertTrue(moves.tryStart(second, facing), "$first -> $second")
+                val boundary = moves.untilBoundary()
+                assertTrue(boundary <= 0.05 + 0.00001)
+                moves.advance(boundary, facing)
+                // An intermediate strike boundary may precede the transition.
+                if (moves.active?.move == first) moves.advance(moves.untilBoundary(), facing)
+                assertEquals(second, moves.active?.move, "$first -> $second")
+            }
+        }
     }
 
     @Test
