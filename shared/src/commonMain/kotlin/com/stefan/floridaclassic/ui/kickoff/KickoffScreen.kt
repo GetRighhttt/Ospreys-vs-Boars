@@ -33,7 +33,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.stefan.floridaclassic.resources.Res
-import com.stefan.floridaclassic.resources.stadium_tunnel
+import com.stefan.floridaclassic.resources.stadium_tunnel_blue
 import com.stefan.floridaclassic.ui.theme.GameColors
 import com.stefan.floridaclassic.ui.theme.GameTypography
 import org.jetbrains.compose.resources.painterResource
@@ -77,7 +77,7 @@ internal fun KickoffScreen(
             else -> 54.sp
         }
         Image(
-            painter = painterResource(Res.drawable.stadium_tunnel),
+            painter = painterResource(Res.drawable.stadium_tunnel_blue),
             contentDescription = null,
             modifier = Modifier.align(Alignment.TopEnd)
                 .fillMaxWidth(when {
@@ -119,14 +119,14 @@ internal fun KickoffScreen(
                 BasicText(stringResource(Res.string.team_miami), Modifier.background(GameColors.arenaSurface).padding(horizontal = 8.dp, vertical = 4.dp),
                     style = TextStyle(color = GameColors.cream, fontWeight = FontWeight.Black, fontSize = 13.sp))
                 BasicText(stringResource(Res.string.versus_compact), style = TextStyle(color = GameColors.cream, fontWeight = FontWeight.Bold, fontSize = 12.sp))
-                BasicText(stringResource(Res.string.team_daytona), Modifier.background(GameColors.daytonaMaroon).padding(horizontal = 8.dp, vertical = 4.dp),
+                BasicText(stringResource(Res.string.team_daytona), Modifier.background(GameColors.boarViolet).padding(horizontal = 8.dp, vertical = 4.dp),
                     style = TextStyle(color = GameColors.cream, fontWeight = FontWeight.Black, fontSize = 13.sp))
             }
             BasicText(
                 buildAnnotatedString {
                     append(wordmark)
                     if (accentStart > 0 && accentStart < wordmark.length) {
-                        addStyle(SpanStyle(color = GameColors.miamiOrange), accentStart, wordmark.length)
+                        addStyle(SpanStyle(color = GameColors.ospreyIce), accentStart, wordmark.length)
                     }
                 },
                 modifier = Modifier.semantics { heading() },
@@ -170,7 +170,7 @@ private fun HomeLink(label: String, onClick: () -> Unit) {
 @Composable
 internal fun KickoffButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier, primary: Boolean = true) {
     val shape = RoundedCornerShape(12.dp)
-    val surface = if (primary) GameColors.miamiOrange else GameColors.background
+    val surface = if (primary) GameColors.ospreyIce else GameColors.background
     val ink = if (primary) GameColors.background else GameColors.cream
     Box(
         modifier = modifier.clip(shape).background(surface)

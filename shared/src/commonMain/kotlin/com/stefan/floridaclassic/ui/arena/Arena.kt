@@ -39,7 +39,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import com.stefan.floridaclassic.resources.Res
-import com.stefan.floridaclassic.resources.osprey_mascot
+import com.stefan.floridaclassic.resources.osprey_mascot_blue
 import org.jetbrains.compose.resources.imageResource
 import com.stefan.floridaclassic.game.input.LocalTouchSteering
 import com.stefan.floridaclassic.game.input.TouchState
@@ -169,7 +169,7 @@ private fun ArenaField(
     modifier: Modifier,
 ) {
     val textMeasurer = rememberTextMeasurer()
-    val endZoneMark = imageResource(Res.drawable.osprey_mascot)
+    val endZoneMark = imageResource(Res.drawable.osprey_mascot_blue)
     val fieldLettering = footballFieldLettering()
     val fieldStatus = stringResource(when (state.outcome) {
         Outcome.Tackled -> Res.string.field_stopped

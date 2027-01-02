@@ -215,7 +215,7 @@ class FieldRenderingTest {
 
             val neutralFills = buttonFills()
             assertEquals(1, neutralFills.distinct().size)
-            val orange = GameColors.miamiOrange.toArgb()
+            val orange = GameColors.ospreyIce.toArgb()
             assertTrue(neutralFills.first() != orange)
             scene.pressButton("Juke left")
             repeat(24) { renderFrame().close() }
@@ -395,7 +395,7 @@ class FieldRenderingTest {
                         Bitmap.makeFromImage(pulsing).use { second ->
                             assertTrue((105..240).any { y -> (215..320).any { x -> first.getColor(x, y) != second.getColor(x, y) } },
                                 "The Osprey should move while difficulty is idle")
-                            val gold = GameColors.daytonaGold.toArgb()
+                            val gold = GameColors.boarSilver.toArgb()
                             assertTrue((278..298).any { y ->
                                 (195..320).any { x ->
                                     first.getColor(x, y) == gold && second.getColor(x, y) != gold
@@ -415,7 +415,7 @@ class FieldRenderingTest {
             renderFrame().use { hard ->
                 save(hard, "portrait-drive-home-hard.png")
                 Bitmap.makeFromImage(hard).use { bitmap ->
-                    val gold = GameColors.daytonaGold.toArgb()
+                    val gold = GameColors.boarSilver.toArgb()
                     for (lane in listOf(278..284, 292..298)) {
                         assertTrue(lane.any { y -> (195..320).any { x -> bitmap.getColor(x, y) == gold } },
                             "Hard should preview a defender in each lane")
@@ -433,7 +433,7 @@ class FieldRenderingTest {
                     Bitmap.makeFromImage(before).use { first ->
                         Bitmap.makeFromImage(after).use { second ->
                             val header = 0 until 40
-                            assertTrue(header.any { y -> (10..50).any { x -> first.getColor(x, y) == GameColors.miamiOrange.toArgb() } })
+                            assertTrue(header.any { y -> (10..50).any { x -> first.getColor(x, y) == GameColors.ospreyIce.toArgb() } })
                             assertTrue(header.all { y -> (0 until 360).all { x -> first.getColor(x, y) == second.getColor(x, y) } })
                         }
                     }
@@ -719,7 +719,7 @@ class FieldRenderingTest {
             save(image, "ospreys-end-zone.png")
             val bitmap = Bitmap.makeFromImage(image)
             try {
-                assertTrue((5..40).any { y -> bitmap.getColor(444, y) == GameColors.daytonaGold.toArgb() })
+                assertTrue((5..40).any { y -> bitmap.getColor(444, y) == GameColors.boarSilver.toArgb() })
                 assertTrue((45..70).any { y -> (410..550).any { x -> bitmap.getColor(x, y) == 0xFF07160D.toInt() } })
                 assertEquals(0xFFFBF0D7.toInt(), bitmap.getColor(480, 77))
             } finally { bitmap.close(); image.close() }

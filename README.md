@@ -1,5 +1,7 @@
 # Ospreys vs Boars
 
+![Ospreys vs Boars football artwork with the two teams facing off](docs/readme-header.jpg)
+
 An offline arcade football game for **Android, iOS, and desktop**, built with
 Kotlin Multiplatform and Compose Multiplatform. Take the Miami Ospreys past
 the Daytona Boars with quick jukes, well-timed spins, and a clear path to the

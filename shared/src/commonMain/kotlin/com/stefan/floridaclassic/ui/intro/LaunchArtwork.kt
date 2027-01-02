@@ -22,7 +22,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import com.stefan.floridaclassic.resources.Res
 import com.stefan.floridaclassic.resources.begin
-import com.stefan.floridaclassic.resources.stadium_tunnel
+import com.stefan.floridaclassic.resources.stadium_tunnel_blue
 import com.stefan.floridaclassic.ui.kickoff.KickoffButton
 import com.stefan.floridaclassic.ui.theme.GameColors
 import org.jetbrains.compose.resources.painterResource
@@ -51,7 +51,7 @@ internal fun LaunchArtwork(
         }
     }
 
-    val artwork = painterResource(Res.drawable.stadium_tunnel)
+    val artwork = painterResource(Res.drawable.stadium_tunnel_blue)
     val shadow = GameColors.tunnelBackground
     Box(Modifier.fillMaxSize().background(shadow)) {
         Box(

@@ -117,8 +117,8 @@ private fun MoveButton(
     val interactions = remember { MutableInteractionSource() }
     val pressed by interactions.collectIsPressedAsState()
     val surface = when {
-        pressed && highlighted -> GameColors.miamiOrange.copy(alpha = 0.78f)
-        highlighted -> GameColors.miamiOrange
+        pressed && highlighted -> GameColors.ospreyIce.copy(alpha = 0.78f)
+        highlighted -> GameColors.ospreyIce
         pressed -> GameColors.cream.copy(alpha = 0.22f)
         ready -> GameColors.cream.copy(alpha = 0.11f)
         else -> GameColors.cream.copy(alpha = 0.05f)
