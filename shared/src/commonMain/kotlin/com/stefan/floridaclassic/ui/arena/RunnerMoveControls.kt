@@ -3,9 +3,10 @@ package com.stefan.floridaclassic.ui.arena
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,7 +20,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -28,7 +32,17 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -114,8 +128,8 @@ private fun MoveButton(
         ready -> Res.string.move_ready
         else -> Res.string.move_waiting
     })
-    val interactions = remember { MutableInteractionSource() }
-    val pressed by interactions.collectIsPressedAsState()
+    var pressed by remember { mutableStateOf(false) }
+    val currentOnMove by rememberUpdatedState(onMove)
     val surface = when {
         pressed && highlighted -> GameColors.ospreyIce.copy(alpha = 0.78f)
         highlighted -> GameColors.ospreyIce
@@ -138,14 +152,46 @@ private fun MoveButton(
             .semantics {
                 contentDescription = spokenLabel
                 stateDescription = spokenStatus
+                role = Role.Button
+                if (enabled) {
+                    onClick {
+                        currentOnMove(move)
+                        true
+                    }
+                } else {
+                    disabled()
+                }
             }
-            .clickable(
-                interactionSource = interactions,
-                indication = null,
-                enabled = enabled,
-                role = Role.Button,
-                onClick = { onMove(move) },
-            )
+            .pointerInput(enabled, move) {
+                if (enabled) {
+                    awaitEachGesture {
+                        val down = awaitFirstDown()
+                        down.consume()
+                        pressed = true
+                        try {
+                            currentOnMove(move)
+                            waitForUpOrCancellation()
+                        } finally {
+                            pressed = false
+                        }
+                    }
+                }
+            }
+            .onKeyEvent { event ->
+                if (enabled && (event.key == Key.Enter || event.key == Key.Spacebar)) {
+                    if (event.type == KeyEventType.KeyDown && !pressed) {
+                        pressed = true
+                        currentOnMove(move)
+                    } else if (event.type == KeyEventType.KeyUp) {
+                        pressed = false
+                    }
+                    true
+                } else {
+                    false
+                }
+            }
+            .onFocusChanged { if (!it.isFocused) pressed = false }
+            .focusable(enabled)
             .padding(horizontal = 6.dp, vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
