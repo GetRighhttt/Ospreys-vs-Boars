@@ -13,9 +13,9 @@ import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.platform.LocalWindowInfo
 
 /**
- * Tracks one steering finger or mouse pointer from down to up. Steering starts
- * beyond the game's dead zone, and a fast touch release can fling.
- * Mouse drags track movement through release. Focus loss and disposal clear input.
+ * Tracks one steering finger or mouse pointer from down to up. Field drag can
+ * glide after a fast touch release. Floating steering stops when the finger lifts.
+ * Focus loss and disposal clear input.
  *
  * @author Stefan Bayne
  * @since 2026-11-27

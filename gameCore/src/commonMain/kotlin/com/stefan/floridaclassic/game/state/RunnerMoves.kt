@@ -5,8 +5,9 @@ import com.stefan.floridaclassic.game.model.FieldVector
 import com.stefan.floridaclassic.game.model.RunnerMove
 
 /**
- * Runs one move at a time. Recovering returns control to the next move input
- * as soon as the current animation and its contact window have finished.
+ * Tracks a runner move and one queued follow-up. The follow-up starts after
+ * the first move's contact window and a short recovery. A second move completes
+ * its recovery before another chain can begin.
  *
  * @author Stefan Bayne
  * @since 2026-12-05
