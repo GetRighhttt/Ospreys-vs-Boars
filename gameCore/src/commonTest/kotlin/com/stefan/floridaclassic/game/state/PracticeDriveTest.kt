@@ -10,6 +10,13 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
+/**
+ * Checks that match controls can complete every practice lesson and that
+ * a retry restores the starting formation after a tackle.
+ *
+ * @author Stefan Bayne <sbayne2122@gmail.com>
+ * @since 2027-01-02
+ */
 class PracticeDriveTest {
     private val upfield = FieldVector(0f, -1f)
 

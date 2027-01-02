@@ -23,6 +23,12 @@ import com.stefan.floridaclassic.ui.kickoff.KickoffButton
 import com.stefan.floridaclassic.ui.theme.GameColors
 import org.jetbrains.compose.resources.stringResource
 
+/**
+ * Shows the current lesson and how to perform its move with the active controls.
+ *
+ * @author Stefan Bayne <sbayne2122@gmail.com>
+ * @since 2027-01-02
+ */
 @Composable
 internal fun PracticeInstructions(lesson: PracticeLesson, keyboard: Boolean, onExit: () -> Unit) {
     val prompt = when (lesson) {
