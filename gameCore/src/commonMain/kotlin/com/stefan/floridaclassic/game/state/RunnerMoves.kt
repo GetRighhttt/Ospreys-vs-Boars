@@ -20,6 +20,10 @@ internal class RunnerMoves {
     private var pending: RunnerMove? = null
     private var chainCount = 0
 
+    val chainedSpin: Boolean get() = chainCount == 2 && move == RunnerMove.Spin && firstMoveWasJuke
+
+    private var firstMoveWasJuke = false
+
     val isActive: Boolean get() = move != null
 
     val active: ActiveRunnerMove?
@@ -32,6 +36,7 @@ internal class RunnerMoves {
         val current = move
         if (current == null) {
             chainCount = 1
+            firstMoveWasJuke = request != RunnerMove.Spin
             start(request, facing)
             return true
         }

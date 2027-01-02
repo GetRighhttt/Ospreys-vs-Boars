@@ -72,9 +72,15 @@ internal class KickoffViewModel(
         }
     }
 
-    fun beginWalkthrough() {
-        playbookReturn = GameScreen.Home
-        screen = GameScreen.Playbook
+    fun startPractice() {
+        screen = GameScreen.Practice
+    }
+
+    fun finishPractice() = markPlaybookSeen()
+
+    fun leavePractice(playKickoff: Boolean = false) {
+        markPlaybookSeen()
+        if (playKickoff) chooseMode(DriveMode.Kickoff) else showHome()
     }
 
     fun showHome() {
@@ -101,11 +107,15 @@ internal class KickoffViewModel(
     }
 
     fun leavePlaybook() {
+        markPlaybookSeen()
+        screen = playbookReturn
+    }
+
+    private fun markPlaybookSeen() {
         if (isFirstPlaybook) {
             storage.write(PLAYBOOK_SEEN_KEY, "true")
             isFirstPlaybook = false
         }
-        screen = playbookReturn
     }
 
     fun selectDifficulty(option: DriveDifficulty) {
@@ -167,6 +177,6 @@ internal class KickoffViewModel(
     }
 }
 
-internal enum class GameScreen { Splash, Intro, Home, Playbook, Difficulty, Drive }
+internal enum class GameScreen { Splash, Intro, Home, Playbook, Difficulty, Drive, Practice }
 
 internal enum class DriveMode { Kickoff, RedZone }

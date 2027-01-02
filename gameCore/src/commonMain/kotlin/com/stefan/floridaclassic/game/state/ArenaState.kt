@@ -5,6 +5,7 @@ import com.stefan.floridaclassic.game.model.DriveDifficulty
 import com.stefan.floridaclassic.game.model.FieldVector
 import com.stefan.floridaclassic.game.model.FieldSize
 import com.stefan.floridaclassic.game.model.RunStatus
+import com.stefan.floridaclassic.game.model.PracticeLesson
 import com.stefan.floridaclassic.game.model.Player
 import com.stefan.floridaclassic.game.model.RunnerMove
 import com.stefan.floridaclassic.game.physics.chasing
@@ -43,6 +44,7 @@ class ArenaState(
     val defendersAreObstacles: Boolean = false,
     private val defenderCutSpeedRatio: Float = 0.36f,
     private val random: Random = Random.Default,
+    private val practice: PracticeLesson? = null,
 ) {
     init {
         require(defendersPerWave in 1..2)
@@ -60,6 +62,24 @@ class ArenaState(
     private val defenderRushes = mutableListOf<DefenderRush>()
     private var rushWaveOrder = emptyList<List<Float>>()
     private var nextRedZoneWave = 1
+
+    private var practicedJuke = false
+    private var practicedSpinContact = false
+    private var practicedChain = false
+
+    /** Checks the action and the distance covered, so tapping in place cannot pass a lesson. */
+    val practiceComplete: Boolean
+        get() {
+            val progress = player?.position?.y ?: return false
+            return when (practice) {
+                PracticeLesson.Steer -> status == RunStatus.Running && progress <= size.height * 0.62f
+                PracticeLesson.Juke -> status == RunStatus.Running && practicedJuke && progress <= size.height * 0.38f
+                PracticeLesson.Spin -> status == RunStatus.Running && practicedSpinContact && progress <= size.height * 0.38f
+                PracticeLesson.Chain -> status == RunStatus.Running && practicedChain && progress <= size.height * 0.30f
+                PracticeLesson.Score -> status == RunStatus.Touchdown
+                null -> false
+            }
+        }
 
     val activeMove: ActiveRunnerMove? get() = if (isRunning) moves.active else null
     val knockedBackDefenderIndices: Set<Int> get() = knockbacks.indices
@@ -118,7 +138,7 @@ class ArenaState(
         get() = isReady && status == RunStatus.Running
 
     val isReady: Boolean
-        get() = player != null && defenders.isNotEmpty() && size.width > 0f && size.height > 0f
+        get() = player != null && (practice != null || defenders.isNotEmpty()) && size.width > 0f && size.height > 0f
 
     /**
      * A resize changes the camera offset as well as the visible bounds.
@@ -150,7 +170,9 @@ class ArenaState(
     }
 
     private fun startingRunner(): Player {
-        val centerY = if (redZoneStartingYards != null) {
+        val centerY = if (practice != null) {
+            size.height * 0.80f
+        } else if (redZoneStartingYards != null) {
             val radius = playerRadius.coerceAtMost(size.minDimension / 2f)
             camera.worldYAtYardsToGoal(redZoneStartingYards) + radius
         } else {
@@ -163,6 +185,17 @@ class ArenaState(
         fun defender(lane: Float, worldY: Float): Player =
             Player(FieldVector(size.width * lane, worldY), playerRadius).constrainedTo(camera.fieldSize)
 
+        if (practice != null) {
+            return when (practice) {
+                PracticeLesson.Juke, PracticeLesson.Spin -> listOf(defender(0.5f, size.height * 0.50f))
+                PracticeLesson.Chain -> listOf(
+                    defender(0.5f, size.height * 0.56f),
+                    defender(0.24f, size.height * 0.40f),
+                    defender(0.76f, size.height * 0.40f),
+                )
+                else -> emptyList()
+            }
+        }
         return if (redZoneDifficulty != null) {
             redZoneWave(0, camera.worldYAtYardsToGoal(RED_ZONE_FIRST_WAVE_YARDS))
         } else {
@@ -221,6 +254,9 @@ class ArenaState(
         nextRedZoneWave = 1
         runnerFacing = upfield
         moves.reset()
+        practicedJuke = false
+        practicedSpinContact = false
+        practicedChain = false
         knockbacks.clear()
         camera.reset()
         player = null
@@ -275,6 +311,10 @@ class ArenaState(
             if (isRunning) {
                 val facing = direction.unitDirectionOrNull() ?: runnerFacing
                 moves.advance(step, facing)
+                if (practice != null) {
+                    practicedJuke = practicedJuke || (strike != null && strike != RunnerMove.Spin)
+                    practicedChain = practicedChain || moves.chainedSpin
+                }
             } else {
                 moves.clearPending()
             }
@@ -423,6 +463,7 @@ class ArenaState(
 
     /** Bring in each wave once as the runner advances. */
     private fun addDefendersForProgress() {
+        if (practice != null) return
         val runner = player ?: return
         val leadingEdge = runner.position.y - runner.radiusIn(size)
         val redZoneWaves = redZoneDifficulty?.redZoneWaves
@@ -569,6 +610,7 @@ class ArenaState(
                 else -> 1f
             }
             knockbacks.start(index, direction, distance, strike.chainLimit, extraInitialSpeed, spinDirection)
+            if (practice == PracticeLesson.Spin && strike == RunnerMove.Spin) practicedSpinContact = true
         }
         return true
     }

@@ -120,4 +120,19 @@
     <string name="next_difficulty">Next difficulty</string>
     <string name="play_again">Play again</string>
     <string name="try_again">Try again</string>
+    <string name="start_practice">Start practice</string>
+    <string name="practice_steer">Touch and drag upfield to cross the blue line.</string>
+    <string name="practice_steer_fixed">Push the stick up to cross the blue line.</string>
+    <string name="practice_steer_keyboard">Press W or Up to cross the blue line.</string>
+    <string name="practice_juke">Tap a Juke to cut sideways, then run past the Boar.</string>
+    <string name="practice_juke_keyboard">Press Q or E to cut sideways, then run past the Boar.</string>
+    <string name="practice_spin">Run straight at the Boar. Tap Spin just before contact.</string>
+    <string name="practice_spin_keyboard">Run straight at the Boar. Press Space just before contact.</string>
+    <string name="practice_chain">Juke, then tap Spin as the cut finishes. Run past the Boars.</string>
+    <string name="practice_chain_keyboard">Press Q or E, then Space as the cut finishes. Run past the Boars.</string>
+    <string name="practice_score">Run across the goal line.</string>
+    <string name="practice_touchdown">Touchdown!</string>
+    <string name="practice_retry">Try that play again.</string>
+    <string name="practice_retry_button">Retry play</string>
+    <string name="practice_play_kickoff">Play Kickoff</string>
 </resources>

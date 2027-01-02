@@ -10,6 +10,7 @@ import com.stefan.floridaclassic.data.records.DrivePlacements
 import com.stefan.floridaclassic.game.model.FieldSize
 import com.stefan.floridaclassic.game.model.DriveDifficulty
 import com.stefan.floridaclassic.game.model.FieldVector
+import com.stefan.floridaclassic.game.model.PracticeLesson
 import com.stefan.floridaclassic.game.model.Player
 import com.stefan.floridaclassic.game.model.RunStatus
 import com.stefan.floridaclassic.game.model.RankedDrive
@@ -40,19 +41,21 @@ internal class ArenaViewModel(
     private val personalBests: PersonalBests? = null,
     private val onSnap: () -> Unit = {},
     private val placements: DrivePlacements? = null,
+    practice: PracticeLesson? = null,
 ) {
     private val arena = if (redZoneChallenge) ArenaState.redZone(playerRadius, difficulty) else ArenaState(
         playerRadius,
-        fieldScreens = 9f,
-        followRunner = true,
+        fieldScreens = if (practice == null) 9f else 1f,
+        followRunner = practice == null,
         defendersAreObstacles = true,
         defenderCutSpeedRatio = difficulty.defenderCutSpeedRatio,
         knockbackFieldScreens = 4f,
-        extraEndZoneYards = 5f,
+        extraEndZoneYards = if (practice == null) 5f else 0f,
         defendersPerWave = difficulty.defendersPerWave,
         yardsBetweenWaves = difficulty.yardsBetweenWaves,
         singleDefenderSidelines = difficulty.singleDefenderSidelines,
         startingDefenders = difficulty.kickoffDefenders,
+        practice = practice,
     )
 
     private var redZoneAttempt = 1
@@ -63,6 +66,8 @@ internal class ArenaViewModel(
         arena.toArenaUiState(difficultyLabel = difficulty.difficultyLabelResource, redZone = redZoneState()),
     )
         private set
+
+    val practiceComplete: Boolean get() = arena.practiceComplete
 
     fun resize(bounds: Size) {
         arena.resize(FieldSize(bounds.width, bounds.height))

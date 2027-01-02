@@ -65,7 +65,7 @@ class FieldRenderingTest {
     }
 
     @Test
-    fun opensWithLaunchArtworkThenOffersTheWalkthroughOnceAndRestoresSettings() {
+    fun opensWithLaunchArtworkThenOffersPracticeOnceAndRestoresSettings() {
         preferences.remove("playbook_seen")
         fun withLaunch(check: (ImageComposeScene, () -> Image) -> Unit) {
             val scene = ImageComposeScene(width = 390, height = 800) { App() }
@@ -74,7 +74,7 @@ class FieldRenderingTest {
                 fun renderFrame() = scene.render(frame++ * 16_666_667L)
                 renderFrame().use { save(it, "portrait-launch-splash.png") }
                 assertTrue(scene.nodes().none { node ->
-                    node.config.getOrNull(SemanticsProperties.Text)?.any { it.text == "Begin" } == true ||
+                    node.config.getOrNull(SemanticsProperties.Text)?.any { it.text == "Start practice" } == true ||
                         node.config.getOrNull(SemanticsProperties.ContentDescription)?.contains("Settings") == true
                 })
                 repeat(90) { renderFrame().close() }
@@ -86,7 +86,7 @@ class FieldRenderingTest {
 
         withLaunch { scene, renderFrame ->
             renderFrame().use { save(it, "portrait-launch-intro.png") }
-            scene.pressButton("Begin")
+            scene.pressButton("Start practice")
             repeat(4) { renderFrame().close() }
             scene.pressButton("Skip intro")
             repeat(4) { renderFrame().close() }
@@ -104,6 +104,7 @@ class FieldRenderingTest {
             scene.pressButton("How to play")
             repeat(4) { renderFrame().close() }
             scene.findButton("Close")
+            scene.findButton("Start practice")
         }
     }
 
