@@ -228,8 +228,8 @@ private fun ArenaField(
                 }
             }
             if (hasFloatingSteering && inputEnabled && touchState.isDragging) {
-                val baseRadius = 38.dp.toPx()
-                val thumbRadius = 12.dp.toPx()
+                val baseRadius = 44.dp.toPx()
+                val thumbRadius = 14.dp.toPx()
                 val center = touchState.origin
                 drawCircle(GameColors.arenaSurface.copy(alpha = 0.65f), baseRadius, center)
                 drawCircle(GameColors.fieldLine.copy(alpha = 0.55f), baseRadius, center, style = Stroke(1.dp.toPx()))
