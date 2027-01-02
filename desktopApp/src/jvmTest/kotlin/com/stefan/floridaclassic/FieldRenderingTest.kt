@@ -247,6 +247,20 @@ class FieldRenderingTest {
     }
 
     @Test
+    fun moveButtonActivatesOnTouchDownWithoutRepeatingOnRelease() {
+        withKickoffDrive { scene, renderFrame ->
+            val center = scene.findButton("Juke left").boundsInRoot.center
+            scene.sendPointerEvent(PointerEventType.Press, center, timeMillis = 1000, type = PointerType.Touch)
+            repeat(4) { renderFrame().close() }
+            assertEquals("Active", scene.findButton("Juke left").config[SemanticsProperties.StateDescription])
+
+            scene.sendPointerEvent(PointerEventType.Release, center, timeMillis = 1100, type = PointerType.Touch)
+            repeat(24) { renderFrame().close() }
+            assertEquals("Last used, ready", scene.findButton("Juke left").config[SemanticsProperties.StateDescription])
+        }
+    }
+
+    @Test
     fun aHeldDragKeepsSteeringAndAFlickGlidesBriefly() {
         fun runnerX(image: Image) = Bitmap.makeFromImage(image).use { bitmap ->
             val orangePixels = (547..579).flatMap { y ->
