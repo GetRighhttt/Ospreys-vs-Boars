@@ -55,6 +55,7 @@ import com.stefan.floridaclassic.resources.playbook_runner_joystick
 import com.stefan.floridaclassic.resources.playbook_runner_touch
 import com.stefan.floridaclassic.resources.playbook_runner_floating
 import com.stefan.floridaclassic.resources.skip_intro
+import com.stefan.floridaclassic.resources.start_practice
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -78,6 +79,7 @@ internal fun PlaybookScreen(
     firstLaunch: Boolean,
     returnLabel: StringResource,
     onExit: () -> Unit,
+    onPractice: () -> Unit,
 ) {
     var index by rememberSaveable { mutableIntStateOf(0) }
     val pages = PlaybookPage.entries
@@ -118,6 +120,13 @@ internal fun PlaybookScreen(
             } else {
                 PlayDiagram(page, Modifier.fillMaxWidth().height(diagramHeight))
                 PageInstructions(page, useKeyboardHints, Modifier.fillMaxWidth().weight(1f))
+            }
+            if (index == 0) {
+                KickoffButton(
+                    stringResource(Res.string.start_practice),
+                    onPractice,
+                    Modifier.fillMaxWidth().padding(horizontal = 20.dp),
+                )
             }
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),

@@ -21,7 +21,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import com.stefan.floridaclassic.resources.Res
-import com.stefan.floridaclassic.resources.begin
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Arrangement
+import com.stefan.floridaclassic.resources.start_practice
+import com.stefan.floridaclassic.resources.skip_intro
 import com.stefan.floridaclassic.resources.stadium_tunnel_blue
 import com.stefan.floridaclassic.ui.kickoff.KickoffButton
 import com.stefan.floridaclassic.ui.theme.GameColors
@@ -40,6 +43,7 @@ internal fun LaunchArtwork(
     isSplash: Boolean,
     onSplashFinished: () -> Unit,
     onBegin: () -> Unit,
+    onSkip: () -> Unit,
 ) {
     val reduceMotion = remember { reduceOpeningMotion() }
     val scale = remember { Animatable(if (isSplash && !reduceMotion) 0.78f else 1f) }
@@ -69,11 +73,13 @@ internal fun LaunchArtwork(
         }
         if (!isSplash) {
             Box(Modifier.matchParentSize().safeDrawingPadding().padding(24.dp)) {
-                KickoffButton(
-                    label = stringResource(Res.string.begin),
-                    onClick = onBegin,
-                    modifier = Modifier.align(Alignment.BottomCenter).widthIn(max = 320.dp).fillMaxWidth(),
-                )
+                Column(
+                    Modifier.align(Alignment.BottomCenter).widthIn(max = 320.dp).fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    KickoffButton(stringResource(Res.string.start_practice), onBegin, Modifier.fillMaxWidth())
+                    KickoffButton(stringResource(Res.string.skip_intro), onSkip, Modifier.fillMaxWidth(), primary = false)
+                }
             }
         }
     }

@@ -40,6 +40,9 @@ import com.stefan.floridaclassic.data.records.DrivePlacements
 import com.stefan.floridaclassic.data.records.rememberDriveRecordStorage
 import com.stefan.floridaclassic.data.records.rememberPersonalBests
 import com.stefan.floridaclassic.game.model.DriveDifficulty
+import com.stefan.floridaclassic.game.model.PracticeLesson
+import com.stefan.floridaclassic.ui.arena.PracticeInstructions
+import com.stefan.floridaclassic.ui.arena.PracticeResult
 import com.stefan.floridaclassic.game.input.KeyboardState
 import com.stefan.floridaclassic.game.input.LocalTouchSteering
 import com.stefan.floridaclassic.game.input.TouchState
@@ -127,7 +130,7 @@ private fun GameScreenContent(
         LocalGameSettings provides settingsAction,
     ) {
         Box(Modifier.fillMaxSize()) {
-            val inDrive = kickoff.screen == GameScreen.Drive
+            val inDrive = kickoff.screen == GameScreen.Drive || kickoff.screen == GameScreen.Practice
             val inOpening = kickoff.screen == GameScreen.Splash || kickoff.screen == GameScreen.Intro
             val contentModifier = if (settingsOpen) {
                 Modifier.focusProperties { canFocus = false }.clearAndSetSemantics { hideFromAccessibility() }
@@ -166,7 +169,7 @@ private fun GameScreenContent(
                         onLeaveMatch = if (inDrive) {
                             {
                                 settingsOpen = false
-                                kickoff.showHome()
+                                if (kickoff.screen == GameScreen.Practice) kickoff.leavePractice() else kickoff.showHome()
                             }
                         } else null,
                     )
@@ -198,11 +201,13 @@ private fun GameScreenContent(
 ) {
     BackHandler(enabled = !settingsOpen && kickoff.screen == GameScreen.Difficulty, onBack = kickoff::showHome)
     BackHandler(enabled = !settingsOpen && kickoff.screen == GameScreen.Drive, onBack = kickoff::showDifficulty)
+    BackHandler(enabled = !settingsOpen && kickoff.screen == GameScreen.Practice) { kickoff.leavePractice() }
     when (kickoff.screen) {
         GameScreen.Splash, GameScreen.Intro -> LaunchArtwork(
             isSplash = kickoff.screen == GameScreen.Splash,
             onSplashFinished = kickoff::finishSplash,
-            onBegin = kickoff::beginWalkthrough,
+            onBegin = kickoff::startPractice,
+            onSkip = { kickoff.leavePractice() },
         )
         GameScreen.Home -> KickoffScreen(
             onKickoff = { kickoff.chooseMode(DriveMode.Kickoff) },
@@ -214,6 +219,7 @@ private fun GameScreenContent(
             firstLaunch = kickoff.isFirstPlaybook,
             returnLabel = kickoff.playbookReturnLabel,
             onExit = kickoff::leavePlaybook,
+            onPractice = kickoff::startPractice,
         )
         GameScreen.Difficulty -> DriveHomeScreen(
             state = kickoff.homeState,
@@ -222,6 +228,27 @@ private fun GameScreenContent(
             onBack = kickoff::showHome,
             onStart = kickoff::startDrive,
         )
+        GameScreen.Practice -> {
+            var lesson by rememberSaveable { mutableStateOf(PracticeLesson.Steer) }
+            key(lesson) {
+                Drive(
+                    difficulty = DriveDifficulty.Easy,
+                    personalBests = null,
+                    placements = null,
+                    redZoneChallenge = false,
+                    paused = settingsOpen || !LocalGameActive.current || !LocalWindowInfo.current.isWindowFocused,
+                    onChooseDifficulty = { kickoff.leavePractice() },
+                    onNext = null,
+                    practice = lesson,
+                    useKeyboardHints = useKeyboardHints,
+                    onPracticeAdvance = {
+                        lesson = PracticeLesson.entries[lesson.ordinal + 1]
+                    },
+                    onPracticeComplete = kickoff::finishPractice,
+                    onPracticeKickoff = { kickoff.leavePractice(playKickoff = true) },
+                )
+            }
+        }
         // The arena and its frame clock enter composition together when a drive starts.
         GameScreen.Drive -> key(kickoff.mode, kickoff.difficulty) {
             Drive(
@@ -240,25 +267,31 @@ private fun GameScreenContent(
 @Composable
 private fun Drive(
     difficulty: DriveDifficulty,
-    personalBests: PersonalBests,
-    placements: DrivePlacements,
+    personalBests: PersonalBests?,
+    placements: DrivePlacements?,
     redZoneChallenge: Boolean,
     paused: Boolean,
     onChooseDifficulty: () -> Unit,
     onNext: (() -> Unit)?,
+    practice: PracticeLesson? = null,
+    useKeyboardHints: Boolean = false,
+    onPracticeAdvance: () -> Unit = {},
+    onPracticeComplete: () -> Unit = {},
+    onPracticeKickoff: () -> Unit = {},
 ) {
     val playerRadius = with(LocalDensity.current) { 18.dp.toPx() }
     val pixelsPerDp = LocalDensity.current.density
     val runningSpeed = with(LocalDensity.current) { 275.dp.toPx() }
-    val scrollSpeed = with(LocalDensity.current) { 48.dp.toPx() }
+    val scrollSpeed = with(LocalDensity.current) { if (practice == null) 48.dp.toPx() else 0f }
     val defenderSpeedDp = if (redZoneChallenge) difficulty.redZoneDefenderSpeedDp else difficulty.defenderSpeedDp
-    val defenderSpeed = with(LocalDensity.current) { defenderSpeedDp.dp.toPx() }
+    val defenderSpeed = with(LocalDensity.current) { if (practice == null) defenderSpeedDp.dp.toPx() else 0f }
     val sounds by rememberUpdatedState(LocalGameSounds.current)
     val viewModel = remember(playerRadius, runningSpeed, defenderSpeed, scrollSpeed) {
         ArenaViewModel(
             playerRadius, runningSpeed, defenderSpeed, scrollSpeed, difficulty, redZoneChallenge, personalBests,
             onSnap = { sounds?.playSnap() },
             placements = placements,
+            practice = practice,
         )
     }
     val keyboardState = remember { KeyboardState() }
@@ -281,6 +314,12 @@ private fun Drive(
     val state = viewModel.uiState
     PlayDriveSounds(state.outcome)
     val playing = state.isRunning && !paused
+    val restart: () -> Unit = {
+        sounds?.stop()
+        keyboardState.clear()
+        touchState.clear()
+        viewModel.retry()
+    }
     GameLoop(running = playing) { elapsedSeconds ->
         val direction = when {
             !touchState.isDragging && keyboardState.hasSteeringInput -> {
@@ -290,6 +329,9 @@ private fun Drive(
             else -> touchState.steeringForFrame(elapsedSeconds)
         }
         viewModel.tick(direction, elapsedSeconds)
+        if (viewModel.practiceComplete) {
+            if (practice == PracticeLesson.Score) onPracticeComplete() else onPracticeAdvance()
+        }
     }
 
     // Recreate measurement callbacks if display density creates a new arena state.
@@ -299,12 +341,14 @@ private fun Drive(
             touchState = touchState,
             inputEnabled = playing,
             modifier = if (playing) Modifier.keyboardControls(keyboardState, activateMove) else Modifier,
-            onRestart = {
-                sounds?.stop()
-                keyboardState.clear()
-                touchState.clear()
-                viewModel.retry()
+            onRestart = restart,
+            instructions = practice?.let { lesson ->
+                { PracticeInstructions(lesson, useKeyboardHints, onChooseDifficulty) }
             },
+            practiceResult = practice?.let {
+                { PracticeResult(viewModel.practiceComplete, restart, onPracticeKickoff, onChooseDifficulty) }
+            },
+            practiceLine = 0.62f.takeIf { practice == PracticeLesson.Steer },
             onMove = activateMove,
             onHome = onChooseDifficulty,
             onNextDifficulty = onNext,
