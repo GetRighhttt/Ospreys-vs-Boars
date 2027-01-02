@@ -92,13 +92,13 @@ class FieldRenderingTest {
             repeat(4) { renderFrame().close() }
             scene.pressButton("Settings")
             repeat(4) { renderFrame().close() }
-            scene.pressButton("Thumbstick")
+            scene.pressButton("Fixed thumbstick")
             renderFrame().use { save(it, "portrait-settings.png") }
         }
         withLaunch { scene, renderFrame ->
             scene.pressButton("Settings")
             repeat(4) { renderFrame().close() }
-            assertEquals(true, scene.findButton("Thumbstick").config[SemanticsProperties.Selected])
+            assertEquals(true, scene.findButton("Fixed thumbstick").config[SemanticsProperties.Selected])
             scene.pressButton("Close settings")
             repeat(4) { renderFrame().close() }
             scene.pressButton("How to play")

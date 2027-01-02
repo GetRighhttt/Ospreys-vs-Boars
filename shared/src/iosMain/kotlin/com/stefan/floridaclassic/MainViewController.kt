@@ -19,7 +19,7 @@ import platform.UIKit.UIUserInterfaceIdiomPhone
  */
 fun MainViewController() = ComposeUIViewController {
     val steering = when (UIDevice.currentDevice.userInterfaceIdiom) {
-        UIUserInterfaceIdiomPhone, UIUserInterfaceIdiomPad -> TouchSteering.Thumbstick
+        UIUserInterfaceIdiomPhone, UIUserInterfaceIdiomPad -> TouchSteering.Floating
         else -> TouchSteering.Standard
     }
     CompositionLocalProvider(LocalTouchSteering provides steering) {

@@ -142,7 +142,7 @@ private fun MoveButton(
             .clickable(
                 interactionSource = interactions,
                 indication = null,
-                enabled = ready,
+                enabled = enabled,
                 role = Role.Button,
                 onClick = { onMove(move) },
             )

@@ -35,7 +35,8 @@ or Extreme**.
 
 Use **Juke** for a quick sideways cut and **Spin** to break through a head-on
 defender. A well-timed move pushes defenders away, and a spin's knockback can
-carry into another defender.
+carry into another defender. Tap a second move as the first finishes to chain
+a Juke or Spin.
 
 New players can open **How to play** for a walkthrough of steering, defenders,
 and scoring. After a drive, share a scorecard image with your result, yardage,
@@ -45,12 +46,12 @@ and time. On desktop, the scorecard is copied to the clipboard.
 
 | Input | Steer | Juke | Spin |
 | --- | --- | --- | --- |
-| **Touch** | Move the steering bubble on the left; push farther for more speed and release to stop. | Tap the left or right Juke button. | Tap Spin. |
+| **Touch** | Touch and drag on the field to steer with a floating thumbstick; release to stop. | Tap the left or right Juke button. | Tap Spin. |
 | **Mouse** | Drag and hold on the field; drag farther for more speed. Return to the drag's starting point or release to stop. | Click the left or right Juke button. | Click Spin. |
 | **Keyboard** | WASD or arrow keys. | Q for left, E for right. | Space. |
 
 Open **…** during a match to pause and access Settings. You can toggle sound
-effects, choose thumbstick or field-drag steering on touch devices, or select
+effects, choose floating thumbstick, fixed thumbstick, or field-drag steering on touch devices, or select
 **Leave match** to return to Home. Close Settings to resume.
 
 ## Run locally

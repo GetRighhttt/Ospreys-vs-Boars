@@ -78,6 +78,8 @@ class ArenaState(
         return true
     }
 
+    fun clearPendingMove() = moves.clearPending()
+
     private fun FieldVector.unitDirectionOrNull(): FieldVector? {
         val length = getDistance()
         return if (length > 0f && length.isFinite()) this / length else null
@@ -270,7 +272,12 @@ class ArenaState(
             } else Double.POSITIVE_INFINITY
             val step = minOf(remaining, moves.untilBoundary(), contactStep)
             advanceFrame(direction, runnerSpeed, defenderSpeed, step, scrollSpeed, strike)
-            moves.advance(step)
+            if (isRunning) {
+                val facing = direction.unitDirectionOrNull() ?: runnerFacing
+                moves.advance(step, facing)
+            } else {
+                moves.clearPending()
+            }
             remaining -= step
         } while (remaining > 0.0 && isRunning)
         return availablePlayTime - remaining

@@ -29,7 +29,9 @@
     <string name="redzone_description">Start at the 35-yard line. Dodge waves of Boars as you run for the end zone. You have three attempts to score.</string>
     <string name="touch_controls">Touch controls</string>
     <string name="steering_drag">Drag on the field</string>
-    <string name="steering_thumbstick">Thumbstick</string>
+    <string name="steering_thumbstick">Fixed thumbstick</string>
+    <string name="steering_floating">Floating thumbstick</string>
+    <string name="playbook_runner_floating">Touch and drag anywhere on the field to steer. The stick appears under your finger. Tap Juke or Spin with your other hand.</string>
     <string name="close">Close</string>
     <string name="begin">Begin</string>
     <string name="privacy_policy">Privacy Policy</string>

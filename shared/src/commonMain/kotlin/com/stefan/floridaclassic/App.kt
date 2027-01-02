@@ -229,7 +229,7 @@ private fun GameScreenContent(
                 personalBests = personalBests,
                 placements = placements,
                 redZoneChallenge = kickoff.mode == DriveMode.RedZone,
-                paused = settingsOpen || !LocalGameActive.current,
+                paused = settingsOpen || !LocalGameActive.current || !LocalWindowInfo.current.isWindowFocused,
                 onChooseDifficulty = kickoff::showDifficulty,
                 onNext = if (kickoff.canAdvanceDifficulty) kickoff::advanceDifficulty else null,
             )
@@ -268,6 +268,7 @@ private fun Drive(
         if (paused) {
             keyboardState.clear()
             touchState.clear()
+            viewModel.clearPendingMove()
         }
     }
     val activateMove: (RunnerMoveUi) -> Unit = { move ->
@@ -296,6 +297,7 @@ private fun Drive(
         Arena(
             state = state,
             touchState = touchState,
+            inputEnabled = playing,
             modifier = if (playing) Modifier.keyboardControls(keyboardState, activateMove) else Modifier,
             onRestart = {
                 sounds?.stop()

@@ -53,6 +53,7 @@ import com.stefan.floridaclassic.resources.playbook_runner
 import com.stefan.floridaclassic.resources.playbook_runner_keyboard
 import com.stefan.floridaclassic.resources.playbook_runner_joystick
 import com.stefan.floridaclassic.resources.playbook_runner_touch
+import com.stefan.floridaclassic.resources.playbook_runner_floating
 import com.stefan.floridaclassic.resources.skip_intro
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -142,6 +143,7 @@ private fun PageInstructions(page: PlaybookPage, useKeyboardHints: Boolean, modi
         PlaybookPage.Runner -> when {
             useKeyboardHints -> Res.string.playbook_runner_keyboard
             LocalTouchSteering.current == TouchSteering.Thumbstick -> Res.string.playbook_runner_joystick
+            LocalTouchSteering.current == TouchSteering.Floating -> Res.string.playbook_runner_floating
             else -> Res.string.playbook_runner_touch
         }
         PlaybookPage.Defense -> Res.string.playbook_defense_instructions

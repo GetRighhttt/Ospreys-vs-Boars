@@ -32,6 +32,7 @@ import com.stefan.floridaclassic.resources.redzone
 import com.stefan.floridaclassic.resources.redzone_description
 import com.stefan.floridaclassic.resources.settings
 import com.stefan.floridaclassic.resources.steering_drag
+import com.stefan.floridaclassic.resources.steering_floating
 import com.stefan.floridaclassic.resources.steering_thumbstick
 import com.stefan.floridaclassic.resources.touch_controls
 import com.stefan.floridaclassic.ui.theme.GameColors
@@ -76,7 +77,11 @@ internal fun SettingsScreen(
                         val selected = steering == option
                         val shape = RoundedCornerShape(12.dp)
                         BasicText(
-                            stringResource(if (option == TouchSteering.Thumbstick) Res.string.steering_thumbstick else Res.string.steering_drag),
+                            stringResource(when (option) {
+                                TouchSteering.Thumbstick -> Res.string.steering_thumbstick
+                                TouchSteering.Floating -> Res.string.steering_floating
+                                TouchSteering.Standard -> Res.string.steering_drag
+                            }),
                             Modifier.fillMaxWidth()
                                 .border(1.dp, if (selected) GameColors.ospreyIce else GameColors.rail, shape)
                                 .selectable(selected, role = Role.RadioButton, onClick = { onSteeringChange(option) })

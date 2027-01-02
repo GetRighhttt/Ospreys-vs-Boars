@@ -45,6 +45,8 @@ import com.stefan.floridaclassic.game.input.LocalTouchSteering
 import com.stefan.floridaclassic.game.input.TouchState
 import com.stefan.floridaclassic.game.input.TouchSteering
 import com.stefan.floridaclassic.game.input.touchControls
+import com.stefan.floridaclassic.game.input.floatingSteeringControls
+import androidx.compose.ui.graphics.drawscope.Stroke
 import com.stefan.floridaclassic.game.rendering.drawDefender
 import com.stefan.floridaclassic.game.rendering.drawFootballField
 import com.stefan.floridaclassic.game.rendering.drawPlayer
@@ -75,11 +77,13 @@ fun Arena(
     onMove: ((RunnerMoveUi) -> Unit)? = null,
     onHome: (() -> Unit)? = null,
     onNextDifficulty: (() -> Unit)? = null,
+    inputEnabled: Boolean = state.isRunning,
 ) {
     val hasSteeringBubble = onMove != null && LocalTouchSteering.current == TouchSteering.Thumbstick
+    val hasFloatingSteering = onMove != null && LocalTouchSteering.current == TouchSteering.Floating
     val field = @Composable { fieldModifier: Modifier ->
         ArenaField(
-            state, touchState, hasSteeringBubble, onArenaSizeChanged,
+            state, touchState, hasSteeringBubble, hasFloatingSteering, inputEnabled, onArenaSizeChanged,
             onRestart, onHome, onNextDifficulty, fieldModifier,
         )
     }
@@ -88,7 +92,7 @@ fun Arena(
             RunnerMoveControls(
                 activeMove = state.activeMove,
                 lastUsedMove = state.lastUsedMove,
-                enabled = state.isRunning,
+                enabled = inputEnabled,
                 onMove = onMove,
                 modifier = moveModifier,
                 stacked = stacked,
@@ -127,7 +131,7 @@ fun Arena(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    if (hasSteeringBubble) SteeringBubble(touchState, state.isRunning)
+                    if (hasSteeringBubble) SteeringBubble(touchState, inputEnabled)
                     field(Modifier.weight(1f).fillMaxHeight())
                     Column(
                         Modifier.width(152.dp).fillMaxHeight().verticalScroll(rememberScrollState()),
@@ -145,7 +149,7 @@ fun Arena(
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        SteeringBubble(touchState, state.isRunning)
+                        SteeringBubble(touchState, inputEnabled)
                         moves(Modifier.weight(1f), false)
                     }
                 } else {
@@ -162,6 +166,8 @@ private fun ArenaField(
     state: ArenaUiState,
     touchState: TouchState,
     hasSteeringBubble: Boolean,
+    hasFloatingSteering: Boolean,
+    inputEnabled: Boolean,
     onArenaSizeChanged: (Size) -> Unit,
     onRestart: () -> Unit,
     onHome: (() -> Unit)?,
@@ -187,7 +193,13 @@ private fun ArenaField(
                 .border(1.dp, GameColors.rail)
                 .clipToBounds()
                 .onSizeChanged { onArenaSizeChanged(it.toSize()) }
-                .then(if (state.isRunning && !hasSteeringBubble) Modifier.touchControls(touchState) else Modifier)
+                .then(
+                    when {
+                        !inputEnabled || hasSteeringBubble -> Modifier
+                        hasFloatingSteering -> Modifier.floatingSteeringControls(touchState)
+                        else -> Modifier.touchControls(touchState)
+                    }
+                )
                 .semantics {
                     contentDescription = fieldDescription
                 },
@@ -214,6 +226,14 @@ private fun ArenaField(
                         tackleProgress = if (state.outcome == Outcome.Tackled) tackle.value else null,
                     )
                 }
+            }
+            if (hasFloatingSteering && inputEnabled && touchState.isDragging) {
+                val baseRadius = 38.dp.toPx()
+                val thumbRadius = 12.dp.toPx()
+                val center = touchState.origin
+                drawCircle(GameColors.arenaSurface.copy(alpha = 0.65f), baseRadius, center)
+                drawCircle(GameColors.fieldLine.copy(alpha = 0.55f), baseRadius, center, style = Stroke(1.dp.toPx()))
+                drawCircle(GameColors.ospreyIce, thumbRadius, center + touchState.bubbleDeflection() * (baseRadius - thumbRadius))
             }
         }
         val outcome = state.outcome
